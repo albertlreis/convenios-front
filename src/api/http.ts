@@ -1,0 +1,28 @@
+import axios from "axios";
+import { normalizeApiError } from "@/api/errors";
+import { publishToast } from "@/app/toastBus";
+
+export const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000/api",
+  timeout: 20_000,
+  headers: {
+    Accept: "application/json"
+  }
+});
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const normalized = normalizeApiError(error);
+
+    if (normalized.status === 404) {
+      publishToast({ title: "Nao encontrado", description: normalized.message, variant: "error" });
+    } else if ((normalized.status ?? 0) >= 500) {
+      publishToast({ title: "Erro inesperado", description: normalized.message, variant: "error" });
+    } else if (normalized.status === 422) {
+      publishToast({ title: "Validacao", description: normalized.message, variant: "error" });
+    }
+
+    return Promise.reject(normalized);
+  }
+);
