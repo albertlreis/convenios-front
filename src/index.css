@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+  color: hsl(18 33% 15%);
+  background: radial-gradient(circle at top right, hsl(46 96% 90%), hsl(36 33% 97%) 40%);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+* {
+  border-color: hsl(22 25% 82%);
+}
+
+#root {
+  min-height: 100vh;
+}
