@@ -179,7 +179,7 @@ export interface ConvenioImportRowPreview {
   id: number;
   row_number: number;
   status: string;
-  issues: string[];
+  issues: Array<string | { type?: string; field?: string; message?: string }>;
   normalized_data: Record<string, unknown>;
 }
 

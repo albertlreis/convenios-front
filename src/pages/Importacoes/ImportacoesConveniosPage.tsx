@@ -7,6 +7,22 @@ import { Input } from "@/components/ui/input";
 import { Table, Td, Th } from "@/components/ui/table";
 import { publishToast } from "@/app/toastBus";
 
+function formatIssue(issue: string | { type?: string; field?: string; message?: string }): string {
+  if (typeof issue === "string") {
+    return issue;
+  }
+
+  if (issue.message) {
+    return issue.message;
+  }
+
+  if (issue.type && issue.field) {
+    return `${issue.type}:${issue.field}`;
+  }
+
+  return issue.type ?? issue.field ?? "issue";
+}
+
 function StatusBadge({ status }: { status: string }) {
   const color =
     status === "confirmed"
@@ -46,7 +62,7 @@ function PreviewTable({ title, rows }: { title: string; rows: ConvenioImportRowP
                 <tr key={row.id}>
                   <Td>{row.row_number}</Td>
                   <Td>{row.status}</Td>
-                  <Td>{row.issues?.join(", ") || "-"}</Td>
+                  <Td>{row.issues?.map(formatIssue).join(", ") || "-"}</Td>
                   <Td>
                     <pre className="max-w-[520px] overflow-auto whitespace-pre-wrap break-all text-xs">
                       {JSON.stringify(row.normalized_data, null, 2)}
@@ -247,6 +263,9 @@ export function ImportacoesConveniosPage() {
 
       {current?.preview ? (
         <div className="grid gap-4">
+          <p className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            A coluna plano_interno na aba lista será ignorada. Os PIs válidos são lidos apenas da aba plano_interno.
+          </p>
           <PreviewTable title="Aba Lista" rows={current.preview.lista_rows ?? []} />
           <PreviewTable title="Aba Parcelas" rows={current.preview.parcelas_rows ?? []} />
           <PreviewTable title="Aba Plano Interno" rows={current.preview.pi_rows ?? []} />
