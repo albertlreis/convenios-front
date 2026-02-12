@@ -3,7 +3,6 @@ import {
   createResource,
   deleteResource,
   listResource,
-  restoreResource,
   showResource,
   updateResource
 } from "@/api/crud";
@@ -78,14 +77,6 @@ export function useDeleteMunicipio() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: number) => deleteResource(RESOURCE, id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] })
-  });
-}
-
-export function useRestoreMunicipio() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (id: number) => restoreResource(RESOURCE, id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] })
   });
 }

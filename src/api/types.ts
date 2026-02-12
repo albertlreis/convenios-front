@@ -45,7 +45,6 @@ export interface Municipio {
   regiao_id?: number | null;
   regiao_integracao?: RegiaoIntegracao | null;
   demografias?: MunicipioDemografia[];
-  deleted_at?: string | null;
 }
 
 export interface Orgao {
@@ -62,7 +61,6 @@ export interface Partido {
   sigla?: string | null;
   nome?: string | null;
   numero?: number | null;
-  deleted_at?: string | null;
 }
 
 export interface Prefeito {
