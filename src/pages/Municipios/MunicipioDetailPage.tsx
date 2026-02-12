@@ -67,16 +67,12 @@ export function MunicipioDetailPage() {
           <CardTitle>Mandatos vigentes hoje</CardTitle>
         </CardHeader>
 
-        {mandatosVigentes.data?.todo ? (
-          <p className="mb-2 text-xs text-amber-700">{mandatosVigentes.data.todo}</p>
-        ) : null}
-
         <Table>
           <thead>
             <tr>
               <Th>Prefeito</Th>
               <Th>Partido</Th>
-              <Th>Situacao</Th>
+              <Th>Eleicao</Th>
               <Th>Mandato</Th>
               <Th>Periodo</Th>
             </tr>
@@ -88,10 +84,12 @@ export function MunicipioDetailPage() {
                 <Td>
                   <BadgeList values={[mandato.partido?.sigla || "Sem partido"]} />
                 </Td>
-                <Td>{mandato.situacao || "-"}</Td>
+                <Td>
+                  {mandato.ano_eleicao || "-"} / turno {mandato.nr_turno || "-"}
+                </Td>
                 <Td>{mandato.mandato_consecutivo || "-"}</Td>
                 <Td>
-                  {mandato.inicio || "-"} ate {mandato.fim || "-"}
+                  {mandato.mandato_inicio || "-"} ate {mandato.mandato_fim || "-"}
                 </Td>
               </tr>
             ))}

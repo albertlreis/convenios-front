@@ -2,21 +2,13 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontal } from "lucide-react";
-import {
-  useMandatos,
-  useCreateMandato,
-  useDeleteMandato,
-  useRestoreMandato,
-  useUpdateMandato
-} from "@/api/hooks/mandatos";
+import { useCreateMandato, useDeleteMandato, useMandatos, useUpdateMandato } from "@/api/hooks/mandatos";
 import { useMunicipios } from "@/api/hooks/municipios";
-import { usePrefeitos } from "@/api/hooks/prefeitos";
 import { usePartidos } from "@/api/hooks/partidos";
-import { useEleicoes } from "@/api/hooks/eleicoes";
+import { usePrefeitos } from "@/api/hooks/prefeitos";
 import type { MandatoPrefeito } from "@/api/types";
 import { DataTable } from "@/components/data/DataTable";
 import { Pagination } from "@/components/data/Pagination";
-import { TrashFilter, type TrashMode } from "@/components/data/TrashFilter";
 import { ConfirmDialog } from "@/components/data/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -28,33 +20,36 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
-import { publishToast } from "@/app/toastBus";
-
-const situacoes = ["EM_EXERCICIO", "AFASTADO", "CASSADO", "INTERINO", "ENCERRADO"] as const;
 
 interface FormState {
   id?: number;
   municipio_id: string;
   prefeito_id: string;
   partido_id: string;
-  eleicao_id: string;
-  inicio: string;
-  fim: string;
+  ano_eleicao: string;
+  cd_eleicao: string;
+  dt_eleicao: string;
+  nr_turno: string;
+  nr_candidato: string;
+  mandato_inicio: string;
+  mandato_fim: string;
   mandato_consecutivo: string;
   reeleito: string;
-  situacao: string;
 }
 
 const emptyForm: FormState = {
   municipio_id: "",
   prefeito_id: "",
   partido_id: "",
-  eleicao_id: "",
-  inicio: "",
-  fim: "",
+  ano_eleicao: "",
+  cd_eleicao: "",
+  dt_eleicao: "",
+  nr_turno: "1",
+  nr_candidato: "",
+  mandato_inicio: "",
+  mandato_fim: "",
   mandato_consecutivo: "",
-  reeleito: "",
-  situacao: ""
+  reeleito: ""
 };
 
 export function MandatosListPage() {
@@ -65,18 +60,15 @@ export function MandatosListPage() {
 
   const page = Number(searchParams.get("page") || 1);
   const perPage = Number(searchParams.get("per_page") || 15);
-  const trashMode = (searchParams.get("trash") as TrashMode) || "active";
 
-  const mandatos = useMandatos({ page, per_page: perPage, trashMode });
-  const municipios = useMunicipios({ per_page: 200, trashMode: "with" });
-  const prefeitos = usePrefeitos({ per_page: 200, trashMode: "with" });
-  const partidos = usePartidos({ per_page: 200, trashMode: "with" });
-  const eleicoes = useEleicoes({ per_page: 200, trashMode: "with" });
+  const mandatos = useMandatos({ page, per_page: perPage });
+  const municipios = useMunicipios({ per_page: 200 });
+  const prefeitos = usePrefeitos({ per_page: 200 });
+  const partidos = usePartidos({ per_page: 200 });
 
   const createMutation = useCreateMandato();
   const updateMutation = useUpdateMandato();
   const deleteMutation = useDeleteMandato();
-  const restoreMutation = useRestoreMandato();
 
   const columns: ColumnDef<MandatoPrefeito>[] = [
     {
@@ -95,9 +87,9 @@ export function MandatosListPage() {
       cell: ({ row }) => row.original.partido?.sigla || "-"
     },
     {
-      id: "situacao",
-      accessorKey: "situacao",
-      header: "Situacao"
+      id: "eleicao",
+      header: "Eleicao",
+      cell: ({ row }) => `${row.original.ano_eleicao || "-"} / turno ${row.original.nr_turno || "-"}`
     },
     {
       id: "mandato_consecutivo",
@@ -107,7 +99,7 @@ export function MandatosListPage() {
     {
       id: "periodo",
       header: "Periodo",
-      cell: ({ row }) => `${row.original.inicio || "-"} ate ${row.original.fim || "-"}`
+      cell: ({ row }) => `${row.original.mandato_inicio || "-"} ate ${row.original.mandato_fim || "-"}`
     },
     {
       id: "acoes",
@@ -127,42 +119,27 @@ export function MandatosListPage() {
                   municipio_id: row.original.municipio_id ? String(row.original.municipio_id) : "",
                   prefeito_id: row.original.prefeito_id ? String(row.original.prefeito_id) : "",
                   partido_id: row.original.partido_id ? String(row.original.partido_id) : "",
-                  eleicao_id: row.original.eleicao_id ? String(row.original.eleicao_id) : "",
-                  inicio: row.original.inicio || "",
-                  fim: row.original.fim || "",
+                  ano_eleicao: row.original.ano_eleicao ? String(row.original.ano_eleicao) : "",
+                  cd_eleicao: row.original.cd_eleicao ? String(row.original.cd_eleicao) : "",
+                  dt_eleicao: row.original.dt_eleicao || "",
+                  nr_turno: row.original.nr_turno ? String(row.original.nr_turno) : "1",
+                  nr_candidato: row.original.nr_candidato ? String(row.original.nr_candidato) : "",
+                  mandato_inicio: row.original.mandato_inicio || "",
+                  mandato_fim: row.original.mandato_fim || "",
                   mandato_consecutivo: row.original.mandato_consecutivo ? String(row.original.mandato_consecutivo) : "",
                   reeleito:
                     row.original.reeleito === null || row.original.reeleito === undefined
                       ? ""
                       : row.original.reeleito
                         ? "1"
-                        : "0",
-                  situacao: row.original.situacao || ""
+                        : "0"
                 });
                 setDialogOpen(true);
               }}
             >
               Editar
             </DropdownMenuItem>
-            {row.original.deleted_at ? (
-              <DropdownMenuItem
-                onClick={async () => {
-                  try {
-                    await restoreMutation.mutateAsync(row.original.id);
-                  } catch {
-                    publishToast({
-                      title: "Restore indisponivel",
-                      description: "TODO backend: implementar endpoint de restauracao para mandatos.",
-                      variant: "error"
-                    });
-                  }
-                }}
-              >
-                Restaurar
-              </DropdownMenuItem>
-            ) : (
-              <DropdownMenuItem onClick={() => setDeleteId(row.original.id)}>Excluir</DropdownMenuItem>
-            )}
+            <DropdownMenuItem onClick={() => setDeleteId(row.original.id)}>Excluir</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       )
@@ -173,25 +150,14 @@ export function MandatosListPage() {
     <section className="space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold">Mandatos</h3>
-        <div className="flex items-center gap-2">
-          <TrashFilter
-            value={trashMode}
-            onChange={(next) => {
-              const params = new URLSearchParams(searchParams);
-              params.set("trash", next);
-              params.set("page", "1");
-              setSearchParams(params);
-            }}
-          />
-          <Button
-            onClick={() => {
-              setForm(emptyForm);
-              setDialogOpen(true);
-            }}
-          >
-            Novo mandato
-          </Button>
-        </div>
+        <Button
+          onClick={() => {
+            setForm(emptyForm);
+            setDialogOpen(true);
+          }}
+        >
+          Novo mandato
+        </Button>
       </div>
 
       <DataTable columns={columns} data={mandatos.data?.items ?? []} />
@@ -225,12 +191,15 @@ export function MandatosListPage() {
                 municipio_id: form.municipio_id ? Number(form.municipio_id) : null,
                 prefeito_id: form.prefeito_id ? Number(form.prefeito_id) : null,
                 partido_id: form.partido_id ? Number(form.partido_id) : null,
-                eleicao_id: form.eleicao_id ? Number(form.eleicao_id) : null,
-                inicio: form.inicio || null,
-                fim: form.fim || null,
+                ano_eleicao: form.ano_eleicao ? Number(form.ano_eleicao) : null,
+                cd_eleicao: form.cd_eleicao ? Number(form.cd_eleicao) : null,
+                dt_eleicao: form.dt_eleicao || null,
+                nr_turno: form.nr_turno ? Number(form.nr_turno) : null,
+                nr_candidato: form.nr_candidato ? Number(form.nr_candidato) : null,
+                mandato_inicio: form.mandato_inicio || null,
+                mandato_fim: form.mandato_fim || null,
                 mandato_consecutivo: form.mandato_consecutivo ? Number(form.mandato_consecutivo) : null,
-                reeleito: form.reeleito === "" ? null : form.reeleito === "1",
-                situacao: form.situacao || null
+                reeleito: form.reeleito === "" ? null : form.reeleito === "1"
               };
 
               if (form.id) {
@@ -278,7 +247,7 @@ export function MandatosListPage() {
                 value={form.partido_id}
                 onChange={(event) => setForm((current) => ({ ...current, partido_id: event.target.value }))}
               >
-                <option value="">Selecione</option>
+                <option value="">Sem partido</option>
                 {(partidos.data?.items ?? []).map((partido) => (
                   <option key={partido.id} value={partido.id}>
                     {partido.sigla || `Partido ${partido.id}`}
@@ -288,28 +257,68 @@ export function MandatosListPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium">Eleicao</label>
+              <label className="mb-1 block text-xs font-medium">Ano eleicao</label>
+              <Input
+                type="number"
+                value={form.ano_eleicao}
+                onChange={(event) => setForm((current) => ({ ...current, ano_eleicao: event.target.value }))}
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-medium">Codigo eleicao</label>
+              <Input
+                type="number"
+                value={form.cd_eleicao}
+                onChange={(event) => setForm((current) => ({ ...current, cd_eleicao: event.target.value }))}
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-medium">Data eleicao</label>
+              <Input
+                type="date"
+                value={form.dt_eleicao}
+                onChange={(event) => setForm((current) => ({ ...current, dt_eleicao: event.target.value }))}
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-medium">Turno</label>
               <NativeSelect
-                value={form.eleicao_id}
-                onChange={(event) => setForm((current) => ({ ...current, eleicao_id: event.target.value }))}
+                value={form.nr_turno}
+                onChange={(event) => setForm((current) => ({ ...current, nr_turno: event.target.value }))}
               >
-                <option value="">Selecione</option>
-                {(eleicoes.data?.items ?? []).map((eleicao) => (
-                  <option key={eleicao.id} value={eleicao.id}>
-                    {eleicao.ano_eleicao || "-"} / turno {eleicao.turno || "-"}
-                  </option>
-                ))}
+                <option value="1">1</option>
+                <option value="2">2</option>
               </NativeSelect>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium">Inicio</label>
-              <Input type="date" value={form.inicio} onChange={(event) => setForm((current) => ({ ...current, inicio: event.target.value }))} />
+              <label className="mb-1 block text-xs font-medium">Numero candidato</label>
+              <Input
+                type="number"
+                value={form.nr_candidato}
+                onChange={(event) => setForm((current) => ({ ...current, nr_candidato: event.target.value }))}
+              />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium">Fim</label>
-              <Input type="date" value={form.fim} onChange={(event) => setForm((current) => ({ ...current, fim: event.target.value }))} />
+              <label className="mb-1 block text-xs font-medium">Inicio mandato</label>
+              <Input
+                type="date"
+                value={form.mandato_inicio}
+                onChange={(event) => setForm((current) => ({ ...current, mandato_inicio: event.target.value }))}
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-medium">Fim mandato</label>
+              <Input
+                type="date"
+                value={form.mandato_fim}
+                onChange={(event) => setForm((current) => ({ ...current, mandato_fim: event.target.value }))}
+              />
             </div>
 
             <div>
@@ -336,21 +345,6 @@ export function MandatosListPage() {
               </NativeSelect>
             </div>
 
-            <div className="md:col-span-2">
-              <label className="mb-1 block text-xs font-medium">Situacao</label>
-              <NativeSelect
-                value={form.situacao}
-                onChange={(event) => setForm((current) => ({ ...current, situacao: event.target.value }))}
-              >
-                <option value="">Nao informado</option>
-                {situacoes.map((situacao) => (
-                  <option key={situacao} value={situacao}>
-                    {situacao}
-                  </option>
-                ))}
-              </NativeSelect>
-            </div>
-
             <div className="md:col-span-2 flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
                 Cancelar
@@ -364,7 +358,7 @@ export function MandatosListPage() {
       <ConfirmDialog
         open={deleteId !== null}
         title="Excluir mandato"
-        description="O mandato sera marcado como excluido."
+        description="O mandato sera removido permanentemente."
         onCancel={() => setDeleteId(null)}
         onConfirm={async () => {
           if (!deleteId) {

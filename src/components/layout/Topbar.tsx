@@ -8,8 +8,7 @@ const pageTitles: Record<string, string> = {
   "/orgaos": "Orgaos",
   "/partidos": "Partidos",
   "/prefeitos": "Prefeitos",
-  "/mandatos": "Mandatos",
-  "/eleicoes": "Eleicoes"
+  "/mandatos": "Mandatos"
 };
 
 export function Topbar() {

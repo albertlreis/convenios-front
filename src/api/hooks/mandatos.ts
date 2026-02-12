@@ -9,7 +9,6 @@ import {
 } from "@/api/crud";
 import type { MandatoPrefeito } from "@/api/types";
 import { mergeListParams, type ListOptions } from "@/api/hooks/common";
-import { isDateVigenteHoje } from "@/utils/dates";
 
 const RESOURCE = "mandatos";
 
@@ -21,8 +20,8 @@ interface MandatoListOptions extends ListOptions {
 export function useMandatos(options?: MandatoListOptions) {
   return useQuery({
     queryKey: [RESOURCE, options],
-    queryFn: async () => {
-      const list = await listResource<MandatoPrefeito>(
+    queryFn: () =>
+      listResource<MandatoPrefeito>(
         RESOURCE,
         mergeListParams(
           {
@@ -31,22 +30,7 @@ export function useMandatos(options?: MandatoListOptions) {
           },
           options
         )
-      );
-
-      if (!options?.vigente_hoje) {
-        return list;
-      }
-
-      return {
-        ...list,
-        items: list.items.filter((item) => {
-          const situacaoVigente =
-            item.situacao === "EM_EXERCICIO" || item.situacao === "AFASTADO" || item.situacao === "INTERINO";
-          return situacaoVigente && isDateVigenteHoje(item.inicio, item.fim);
-        }),
-        todo: "TODO backend: expor filtro vigente_hoje no endpoint /mandatos"
-      };
-    }
+      )
   });
 }
 

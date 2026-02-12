@@ -36,12 +36,12 @@ export function PrefeitoDetailPage() {
           <div>
             <p className="text-muted-foreground">Nascimento</p>
             <p>
-              <DatePt value={prefeito.data.data_nascimento} />
+              <DatePt value={prefeito.data.dt_nascimento} />
             </p>
           </div>
           <div>
-            <p className="text-muted-foreground">Chave</p>
-            <p>{prefeito.data.chave || "-"}</p>
+            <p className="text-muted-foreground">ID legado</p>
+            <p>{prefeito.data.legacy_id || "-"}</p>
           </div>
         </div>
       </Card>
@@ -56,7 +56,7 @@ export function PrefeitoDetailPage() {
             <tr>
               <Th>Municipio</Th>
               <Th>Partido</Th>
-              <Th>Situacao</Th>
+              <Th>Eleicao</Th>
               <Th>Periodo</Th>
             </tr>
           </thead>
@@ -73,9 +73,11 @@ export function PrefeitoDetailPage() {
                   )}
                 </Td>
                 <Td>{mandato.partido?.sigla || "-"}</Td>
-                <Td>{mandato.situacao || "-"}</Td>
                 <Td>
-                  {mandato.inicio || "-"} ate {mandato.fim || "-"}
+                  {mandato.ano_eleicao || "-"} / turno {mandato.nr_turno || "-"}
+                </Td>
+                <Td>
+                  {mandato.mandato_inicio || "-"} ate {mandato.mandato_fim || "-"}
                 </Td>
               </tr>
             ))}

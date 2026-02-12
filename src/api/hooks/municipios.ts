@@ -9,7 +9,6 @@ import {
 } from "@/api/crud";
 import type { Convenio, MandatoPrefeito, Municipio } from "@/api/types";
 import { mergeListParams, type ListOptions } from "@/api/hooks/common";
-import { isDateVigenteHoje } from "@/utils/dates";
 
 const RESOURCE = "municipios";
 const MANDATOS_RESOURCE = "mandatos";
@@ -46,25 +45,12 @@ export function useMandatosVigentesMunicipio(municipioId?: number) {
   return useQuery({
     enabled: Boolean(municipioId),
     queryKey: [MANDATOS_RESOURCE, "vigentes", municipioId],
-    queryFn: async () => {
-      const list = await listResource<MandatoPrefeito>(MANDATOS_RESOURCE, {
+    queryFn: () =>
+      listResource<MandatoPrefeito>(MANDATOS_RESOURCE, {
         municipio_id: municipioId,
         vigente_hoje: 1,
         per_page: 200
-      });
-
-      const vigentes = list.items.filter((mandato) => {
-        const situacao = mandato.situacao;
-        const situacaoVigente = situacao === "EM_EXERCICIO" || situacao === "AFASTADO" || situacao === "INTERINO";
-        return situacaoVigente && isDateVigenteHoje(mandato.inicio, mandato.fim);
-      });
-
-      return {
-        ...list,
-        items: vigentes,
-        todo: "TODO backend: expor filtro dedicado vigente_hoje e municipio_id em /mandatos"
-      };
-    }
+      })
   });
 }
 

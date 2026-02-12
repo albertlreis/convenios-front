@@ -3,7 +3,7 @@ import { normalizeApiError } from "@/api/errors";
 import { publishToast } from "@/app/toastBus";
 
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000/api",
+  baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1",
   timeout: 20_000,
   headers: {
     Accept: "application/json"

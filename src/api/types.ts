@@ -33,7 +33,6 @@ export interface MunicipioDemografia {
   ano_ref: number;
   populacao: number;
   eleitores: number;
-  deleted_at?: string | null;
 }
 
 export interface Municipio {
@@ -42,6 +41,7 @@ export interface Municipio {
   uf: string;
   codigo_ibge?: string | null;
   codigo_tse?: number | null;
+  codigo_sigplan?: number | null;
   regiao_id?: number | null;
   regiao_integracao?: RegiaoIntegracao | null;
   demografias?: MunicipioDemografia[];
@@ -52,11 +52,13 @@ export interface Orgao {
   id: number;
   sigla?: string | null;
   nome?: string | null;
+  codigo_sigplan?: number | null;
   deleted_at?: string | null;
 }
 
 export interface Partido {
   id: number;
+  legacy_id?: number | null;
   sigla?: string | null;
   nome?: string | null;
   numero?: number | null;
@@ -65,44 +67,30 @@ export interface Partido {
 
 export interface Prefeito {
   id: number;
+  legacy_id?: number | null;
   nome_completo?: string | null;
   nome_urna?: string | null;
-  data_nascimento?: string | null;
-  chave?: string | null;
-  deleted_at?: string | null;
+  dt_nascimento?: string | null;
 }
-
-export interface Eleicao {
-  id: number;
-  municipio_id?: number | null;
-  ano_eleicao?: number | null;
-  dt_eleicao?: string | null;
-  turno?: number | null;
-  cd_eleicao?: string | null;
-  cargo?: string | null;
-  tipo?: string | null;
-  municipio?: Municipio | null;
-  deleted_at?: string | null;
-}
-
-export type SituacaoMandato = "EM_EXERCICIO" | "AFASTADO" | "CASSADO" | "INTERINO" | "ENCERRADO";
 
 export interface MandatoPrefeito {
   id: number;
+  legacy_id?: number | null;
   municipio_id?: number | null;
   prefeito_id?: number | null;
   partido_id?: number | null;
-  eleicao_id?: number | null;
-  inicio?: string | null;
-  fim?: string | null;
+  ano_eleicao?: number | null;
+  cd_eleicao?: number | null;
+  dt_eleicao?: string | null;
+  nr_turno?: number | null;
+  nr_candidato?: number | null;
+  mandato_inicio?: string | null;
+  mandato_fim?: string | null;
   mandato_consecutivo?: 1 | 2 | null;
   reeleito?: boolean | null;
-  situacao?: SituacaoMandato | null;
   municipio?: Municipio | null;
   prefeito?: Prefeito | null;
   partido?: Partido | null;
-  eleicao?: Eleicao | null;
-  deleted_at?: string | null;
 }
 
 export interface Parcela {
