@@ -9,7 +9,8 @@ const links = [
   { to: "/orgaos", label: "Orgaos" },
   { to: "/partidos", label: "Partidos" },
   { to: "/prefeitos", label: "Prefeitos" },
-  { to: "/mandatos", label: "Mandatos" }
+  { to: "/mandatos", label: "Mandatos" },
+  { to: "/importacoes/convenios", label: "Importacoes" }
 ];
 
 export function Sidebar() {

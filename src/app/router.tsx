@@ -13,6 +13,7 @@ import { PrefeitosListPage } from "@/pages/Prefeitos/PrefeitosListPage";
 import { PrefeitoDetailPage } from "@/pages/Prefeitos/PrefeitoDetailPage";
 import { MandatosListPage } from "@/pages/Mandatos/MandatosListPage";
 import { ParcelasListPage } from "@/pages/Parcelas/ParcelasListPage";
+import { ImportacoesConveniosPage } from "@/pages/Importacoes/ImportacoesConveniosPage";
 
 export const router = createBrowserRouter([
   {
@@ -31,7 +32,8 @@ export const router = createBrowserRouter([
       { path: "partidos", element: <PartidosListPage /> },
       { path: "prefeitos", element: <PrefeitosListPage /> },
       { path: "prefeitos/:id", element: <PrefeitoDetailPage /> },
-      { path: "mandatos", element: <MandatosListPage /> }
+      { path: "mandatos", element: <MandatosListPage /> },
+      { path: "importacoes/convenios", element: <ImportacoesConveniosPage /> }
     ]
   }
 ]);

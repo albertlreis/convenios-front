@@ -174,3 +174,43 @@ export interface ConvenioFilters {
   eleitores_min?: number;
   eleitores_max?: number;
 }
+
+export interface ConvenioImportRowPreview {
+  id: number;
+  row_number: number;
+  status: string;
+  issues: string[];
+  normalized_data: Record<string, unknown>;
+}
+
+export interface ConvenioImportPendingItem {
+  id: number;
+  source_sheet: string;
+  source_row_number?: number | null;
+  reference_key?: string | null;
+  reason: string;
+  payload?: Record<string, unknown> | null;
+  resolved_at?: string | null;
+}
+
+export interface ConvenioImportData {
+  id: number;
+  arquivo_nome: string;
+  status: string;
+  total_lista_rows: number;
+  total_parcelas_rows: number;
+  total_pi_rows: number;
+  total_issues: number;
+  total_processados: number;
+  total_pendencias: number;
+  resumo?: Record<string, unknown> | null;
+  confirmado_em?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+  preview?: {
+    lista_rows?: ConvenioImportRowPreview[];
+    parcelas_rows?: ConvenioImportRowPreview[];
+    pi_rows?: ConvenioImportRowPreview[];
+    pending_items?: ConvenioImportPendingItem[];
+  };
+}
