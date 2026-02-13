@@ -57,7 +57,6 @@ export interface Orgao {
 
 export interface Partido {
   id: number;
-  legacy_id?: number | null;
   sigla?: string | null;
   nome?: string | null;
   numero?: number | null;
@@ -73,7 +72,6 @@ export interface Prefeito {
 
 export interface MandatoPrefeito {
   id: number;
-  legacy_id?: number | null;
   municipio_id?: number | null;
   prefeito_id?: number | null;
   partido_id?: number | null;
@@ -102,6 +100,7 @@ export interface Parcela {
   data_ne?: string | null;
   valor_empenhado?: string | number | null;
   situacao?: "PREVISTA" | "PAGA" | "CANCELADA" | null;
+  situacao_financeira?: "PAGA" | "EM_ABERTO" | null;
   observacoes?: string | null;
   convenio?: Convenio;
   deleted_at?: string | null;
@@ -120,11 +119,11 @@ export interface Convenio {
   id: number;
   orgao_id?: number | null;
   numero_convenio?: string | null;
-  codigo?: string | null;
-  municipio_beneficiario_id?: number | null;
+  municipio_id?: number | null;
   convenente_nome?: string | null;
-  convenente_municipio_id?: number | null;
   plano_interno?: string | null;
+  planos_internos?: string[];
+  planos_internos_detalhes?: Array<{ id: number; codigo: string }>;
   objeto?: string | null;
   grupo_despesa?: string | null;
   data_inicio?: string | null;
@@ -136,9 +135,9 @@ export interface Convenio {
   valor_total_calculado?: string | number | null;
   parcelas_agg?: ConvenioParcelasAgg;
   orgao?: Orgao | null;
-  municipio_beneficiario?: Municipio | null;
-  municipio_convenente?: Municipio | null;
+  municipio?: Municipio | null;
   parcelas?: Parcela[];
+  updated_at?: string | null;
   deleted_at?: string | null;
 }
 
@@ -157,22 +156,56 @@ export interface FinanceiroPI {
 }
 
 export interface ConvenioFilters {
+  q?: string;
   municipio_id?: number;
-  regiao_id?: number;
   orgao_id?: number;
+  situacao_financeira?: "EM_ABERTO" | "QUITADO";
+  vigencia_de?: string;
+  vigencia_ate?: string;
+  data_pagamento_de?: string;
+  data_pagamento_ate?: string;
   plano_interno?: string;
-  plano_interno_like?: boolean;
+  pi?: string[];
+  pi_codigo?: string;
   numero_convenio?: string;
   com_parcelas_em_aberto?: boolean;
-  valor_em_aberto_min?: number;
-  valor_em_aberto_max?: number;
   partido_id?: number;
   prefeito_primeiro_mandato?: boolean;
   prefeito_segundo_mandato?: boolean;
-  populacao_min?: number;
-  populacao_max?: number;
-  eleitores_min?: number;
-  eleitores_max?: number;
+  valor_total_min?: number;
+  valor_total_max?: number;
+  valor_em_aberto_min?: number;
+  valor_em_aberto_max?: number;
+  orderBy?: string;
+  direction?: "asc" | "desc";
+}
+
+export interface ConvenioLookupData {
+  orgaos: Array<{ id: number; sigla?: string | null; nome?: string | null }>;
+  municipios: Array<{ id: number; nome: string; uf?: string | null }>;
+  planos_internos: Array<{ id: number; codigo: string }>;
+}
+
+export interface ConvenioDetailPayload {
+  convenio: Convenio;
+  agregados: {
+    total_parcelas: number;
+    parcelas_pagas: number;
+    parcelas_em_aberto: number;
+    valor_total_parcelas: string;
+    valor_pago: string;
+    valor_em_aberto: string;
+    percentual_execucao: string;
+  };
+  parcelas: {
+    results: Parcela[];
+    pagination: {
+      page: number;
+      perPage: number;
+      total: number;
+      lastPage: number;
+    };
+  };
 }
 
 export interface ConvenioImportRowPreview {
@@ -213,4 +246,137 @@ export interface ConvenioImportData {
     pi_rows?: ConvenioImportRowPreview[];
     pending_items?: ConvenioImportPendingItem[];
   };
+}
+
+export interface DemografiaListItem {
+  id: number;
+  municipio_id: number;
+  ano_ref: number;
+  populacao: number;
+  eleitores: number | null;
+  municipio: {
+    id: number;
+    nome: string;
+    uf: string;
+    regiao_integracao_id: number | null;
+    regiao_integracao_descricao: string | null;
+  };
+}
+
+export interface DemografiaListPayload {
+  results: DemografiaListItem[];
+  pagination: {
+    page: number;
+    perPage: number;
+    total: number;
+    lastPage: number;
+  };
+  meta: {
+    kpis: {
+      total_registros: number;
+      total_municipios: number;
+      total_populacao: number;
+      total_eleitores: number;
+      media_populacao: number;
+      media_eleitores: number;
+    };
+    series: Array<{ ano_ref: number; populacao_total: number; eleitores_total: number }>;
+    filtros_aplicados?: Record<string, unknown>;
+  };
+}
+
+export interface DemografiaDetailPayload {
+  municipio: {
+    id: number;
+    nome: string;
+    uf: string;
+    regiao_integracao: { id: number; descricao: string } | null;
+  };
+  series: Array<{ id: number; ano_ref: number; populacao: number; eleitores: number | null }>;
+  indicadores: {
+    ano_mais_recente: number | null;
+    populacao_mais_recente: number | null;
+    eleitores_mais_recente: number | null;
+    total_registros: number;
+  };
+}
+
+export interface DemografiaLookups {
+  municipios: Array<{ id: number; nome: string; uf: string; regiao_id?: number | null }>;
+  regioes: Array<{ id: number; descricao: string }>;
+  anos: number[];
+}
+
+export interface EleitoralListItem {
+  id: number;
+  municipio_id: number;
+  prefeito_id: number;
+  partido_id: number | null;
+  ano_eleicao: number;
+  cd_eleicao: number;
+  dt_eleicao: string;
+  nr_turno: number;
+  nr_candidato: number | null;
+  mandato_inicio: string;
+  mandato_fim: string;
+  mandato_consecutivo: number | null;
+  reeleito: boolean | null;
+  municipio: { id: number; nome: string; uf: string };
+  prefeito: { id: number; nome_completo: string; nome_urna: string | null };
+  partido: { id: number; sigla: string; nome: string } | null;
+}
+
+export interface EleitoralListPayload {
+  results: EleitoralListItem[];
+  pagination: {
+    page: number;
+    perPage: number;
+    total: number;
+    lastPage: number;
+  };
+  meta: {
+    kpis: {
+      total_mandatos: number;
+      total_municipios: number;
+      total_prefeitos: number;
+      total_partidos: number;
+    };
+    distribuicao_partidos: Array<{ partido: string; total: number }>;
+    filtros_aplicados?: Record<string, unknown>;
+  };
+}
+
+export interface EleitoralDetailPayload {
+  municipio: {
+    id: number;
+    nome: string;
+    uf: string;
+    regiao_integracao: { id: number; descricao: string } | null;
+  };
+  anos_disponiveis: number[];
+  mandatos: Array<{
+    id: number;
+    ano_eleicao: number;
+    cd_eleicao: number;
+    dt_eleicao: string;
+    nr_turno: number;
+    nr_candidato: number | null;
+    mandato_inicio: string;
+    mandato_fim: string;
+    mandato_consecutivo: number | null;
+    reeleito: boolean | null;
+    prefeito: { id: number; nome_completo: string; nome_urna: string | null } | null;
+    partido: { id: number; sigla: string; nome: string } | null;
+  }>;
+  kpis: {
+    total_mandatos: number;
+    total_partidos: number;
+    total_prefeitos: number;
+  };
+}
+
+export interface EleitoralLookups {
+  municipios: Array<{ id: number; nome: string; uf: string }>;
+  partidos: Array<{ id: number; sigla?: string | null; nome?: string | null }>;
+  anos: number[];
 }
