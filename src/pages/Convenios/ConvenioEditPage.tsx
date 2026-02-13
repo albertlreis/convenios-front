@@ -1,15 +1,16 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useConvenio, useUpdateConvenio } from "@/api/hooks/convenios";
 import { useMunicipios } from "@/api/hooks/municipios";
 import { useOrgaos } from "@/api/hooks/orgaos";
 import { ConvenioForm } from "@/pages/Convenios/components/ConvenioForm";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { useSafeNavigate } from "@/hooks/useSafeNavigate";
 import { publishToast } from "@/app/toastBus";
 
 export function ConvenioEditPage() {
   const params = useParams();
   const convenioId = Number(params.id);
-  const navigate = useNavigate();
+  const navigate = useSafeNavigate();
 
   const convenio = useConvenio(convenioId);
   const updateConvenio = useUpdateConvenio();

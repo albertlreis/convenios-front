@@ -1,6 +1,7 @@
 import { useMemo } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useMunicipio, useMunicipioConvenios, useMandatosVigentesMunicipio } from "@/api/hooks/municipios";
+import { AppLink } from "@/components/AppLink";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, Td, Th } from "@/components/ui/table";
 import { BadgeList } from "@/components/common/BadgeList";
@@ -111,7 +112,7 @@ export function MunicipioDetailPage() {
         <Table>
           <thead>
             <tr>
-              <Th>Codigo</Th>
+              <Th>Numero</Th>
               <Th>Orgao</Th>
               <Th>Valor em aberto</Th>
             </tr>
@@ -120,9 +121,9 @@ export function MunicipioDetailPage() {
             {(convenios.data?.items ?? []).map((convenio) => (
               <tr key={convenio.id}>
                 <Td>
-                  <Link to={`/convenios/${convenio.id}`} className="text-primary hover:underline">
-                    {convenio.codigo || "-"}
-                  </Link>
+                  <AppLink to={`/convenios/${convenio.id}`} className="text-primary hover:underline">
+                    {convenio.numero_convenio || "-"}
+                  </AppLink>
                 </Td>
                 <Td>{convenio.orgao?.sigla || convenio.orgao?.nome || "-"}</Td>
                 <Td>

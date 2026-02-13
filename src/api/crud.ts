@@ -7,7 +7,7 @@ export interface ListQueryParams {
   sort?: string;
   with_trashed?: 1;
   only_trashed?: 1;
-  [key: string]: string | number | boolean | null | undefined;
+  [key: string]: string | number | boolean | Array<string | number> | null | undefined;
 }
 
 export async function listResource<T>(resource: string, params?: ListQueryParams) {

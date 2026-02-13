@@ -1,13 +1,13 @@
-import { useNavigate } from "react-router-dom";
 import { useCreateConvenio } from "@/api/hooks/convenios";
 import { useMunicipios } from "@/api/hooks/municipios";
 import { useOrgaos } from "@/api/hooks/orgaos";
 import { ConvenioForm } from "@/pages/Convenios/components/ConvenioForm";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { useSafeNavigate } from "@/hooks/useSafeNavigate";
 import { publishToast } from "@/app/toastBus";
 
 export function ConvenioCreatePage() {
-  const navigate = useNavigate();
+  const navigate = useSafeNavigate();
   const createConvenio = useCreateConvenio();
   const municipios = useMunicipios({ per_page: 200 });
   const orgaos = useOrgaos({ per_page: 200 });

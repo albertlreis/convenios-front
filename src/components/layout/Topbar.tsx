@@ -3,12 +3,13 @@ import { useLocation } from "react-router-dom";
 const pageTitles: Record<string, string> = {
   "/": "Dashboard",
   "/convenios": "Convenios",
-  "/parcelas": "Parcelas",
   "/municipios": "Municipios",
   "/orgaos": "Orgaos",
   "/partidos": "Partidos",
   "/prefeitos": "Prefeitos",
-  "/mandatos": "Mandatos"
+  "/mandatos": "Mandatos",
+  "/demografia": "Demografia",
+  "/eleitoral": "Dados Eleitorais"
 };
 
 export function Topbar() {

@@ -25,6 +25,29 @@ function buildFallbackPagination(length: number): PaginationState {
 }
 
 export function parseListResponse<T>(payload: unknown): ParsedList<T> {
+  if (payload && typeof payload === "object" && "sucesso" in payload && "data" in payload) {
+    const typed = payload as {
+      data?: {
+        results?: unknown[];
+        pagination?: { page?: number; perPage?: number; total?: number; lastPage?: number };
+      };
+    };
+
+    if (Array.isArray(typed.data?.results)) {
+      const pagination = typed.data?.pagination;
+      return {
+        items: typed.data.results as T[],
+        pagination: {
+          currentPage: Number(pagination?.page ?? 1),
+          perPage: Number(pagination?.perPage ?? typed.data.results.length),
+          total: Number(pagination?.total ?? typed.data.results.length),
+          totalPages: Number(pagination?.lastPage ?? 1)
+        },
+        raw: payload
+      };
+    }
+  }
+
   if (Array.isArray(payload)) {
     return {
       items: payload as T[],
