@@ -8,13 +8,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 
 const convenioSchema = z.object({
-  codigo: z
-    .string()
-    .regex(/^[A-Z0-9]{2,20}:\d{3}\/\d{4}$/)
-    .optional()
-    .or(z.literal("")),
   orgao_id: z.coerce.number().optional().or(z.nan().transform(() => undefined)),
-  municipio_beneficiario_id: z.coerce.number().optional().or(z.nan().transform(() => undefined)),
+  municipio_id: z.coerce.number().optional().or(z.nan().transform(() => undefined)),
   numero_convenio: z.string().optional(),
   plano_interno: z.string().regex(/^[A-Za-z0-9]{11}$/).optional().or(z.literal("")),
   convenente_nome: z.string().optional(),
@@ -47,9 +42,8 @@ export function ConvenioForm({
   const form = useForm<ConvenioFormValues>({
     resolver: zodResolver(convenioSchema),
     values: {
-      codigo: initialValue?.codigo || "",
       orgao_id: initialValue?.orgao_id ?? undefined,
-      municipio_beneficiario_id: initialValue?.municipio_beneficiario_id ?? undefined,
+      municipio_id: initialValue?.municipio_id ?? undefined,
       numero_convenio: initialValue?.numero_convenio || "",
       plano_interno: initialValue?.plano_interno || "",
       convenente_nome: initialValue?.convenente_nome || "",
@@ -77,10 +71,6 @@ export function ConvenioForm({
     >
       <div className="grid gap-3 md:grid-cols-3">
         <div>
-          <label className="mb-1 block text-xs font-medium">Codigo</label>
-          <Input placeholder="SIGLA:001/2026" {...form.register("codigo")} />
-        </div>
-        <div>
           <label className="mb-1 block text-xs font-medium">Numero convenio</label>
           <Input {...form.register("numero_convenio")} />
         </div>
@@ -102,8 +92,8 @@ export function ConvenioForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-xs font-medium">Municipio beneficiario</label>
-          <NativeSelect {...form.register("municipio_beneficiario_id", { valueAsNumber: true })}>
+          <label className="mb-1 block text-xs font-medium">Municipio</label>
+          <NativeSelect {...form.register("municipio_id", { valueAsNumber: true })}>
             <option value="">Selecione</option>
             {municipios.map((municipio) => (
               <option key={municipio.id} value={municipio.id}>

@@ -1,7 +1,8 @@
 import { useMemo } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { usePrefeito } from "@/api/hooks/prefeitos";
 import { useMandatos } from "@/api/hooks/mandatos";
+import { AppLink } from "@/components/AppLink";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, Td, Th } from "@/components/ui/table";
 import { DatePt } from "@/components/common/DatePt";
@@ -65,9 +66,9 @@ export function PrefeitoDetailPage() {
               <tr key={mandato.id}>
                 <Td>
                   {mandato.municipio?.id ? (
-                    <Link className="text-primary hover:underline" to={`/municipios/${mandato.municipio.id}`}>
+                    <AppLink className="text-primary hover:underline" to={`/municipios/${mandato.municipio.id}`}>
                       {mandato.municipio.nome}
-                    </Link>
+                    </AppLink>
                   ) : (
                     "-"
                   )}

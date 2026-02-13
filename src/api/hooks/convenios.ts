@@ -5,33 +5,56 @@ import {
   deleteResource,
   listResource,
   restoreResource,
-  showResource,
   updateResource
 } from "@/api/crud";
-import type { Convenio, ConvenioFilters, Parcela } from "@/api/types";
+import type { Convenio, ConvenioDetailPayload, ConvenioFilters, ConvenioLookupData, Parcela } from "@/api/types";
 import { mergeListParams, type ListOptions } from "@/api/hooks/common";
+import type { ParsedList } from "@/api/pagination";
 
 const RESOURCE = "convenios";
 
 export function useConvenios(filters: ConvenioFilters, options: ListOptions & { sort?: string }) {
-  const sort = options.sort ?? "codigo";
+  const orderBy = filters.orderBy ?? "updated_at";
+  const direction = filters.direction ?? "desc";
 
   return useQuery({
-    queryKey: [RESOURCE, filters, options, sort],
-    queryFn: () =>
-      listResource<Convenio>(
-        RESOURCE,
-        mergeListParams(
-          {
-            ...filters,
-            com_parcelas_em_aberto: filters.com_parcelas_em_aberto ? 1 : undefined,
-            prefeito_primeiro_mandato: filters.prefeito_primeiro_mandato ? 1 : undefined,
-            prefeito_segundo_mandato: filters.prefeito_segundo_mandato ? 1 : undefined,
-            sort
+    queryKey: [RESOURCE, "list", filters, options, orderBy, direction],
+    queryFn: async () => {
+      const params = mergeListParams(
+        {
+          ...filters,
+          orderBy,
+          direction,
+          com_parcelas_em_aberto: filters.com_parcelas_em_aberto === undefined ? undefined : filters.com_parcelas_em_aberto ? 1 : 0,
+          pi: filters.pi?.length ? filters.pi : undefined
+        },
+        options
+      );
+
+      const response = await api.get(RESOURCE, { params });
+      const payload = response.data as {
+        sucesso?: boolean;
+        data?: {
+          results?: Convenio[];
+          pagination?: { page?: number; perPage?: number; total?: number; lastPage?: number };
+        };
+      };
+
+      if (payload?.sucesso && payload?.data?.results) {
+        return {
+          items: payload.data.results,
+          pagination: {
+            currentPage: Number(payload.data.pagination?.page ?? 1),
+            perPage: Number(payload.data.pagination?.perPage ?? params.per_page ?? 15),
+            total: Number(payload.data.pagination?.total ?? payload.data.results.length),
+            totalPages: Number(payload.data.pagination?.lastPage ?? 1)
           },
-          options
-        )
-      )
+          raw: response.data
+        } satisfies ParsedList<Convenio>;
+      }
+
+      return listResource<Convenio>(RESOURCE, params);
+    }
   });
 }
 
@@ -39,7 +62,32 @@ export function useConvenio(id?: number) {
   return useQuery({
     enabled: Boolean(id),
     queryKey: [RESOURCE, "detail", id],
-    queryFn: () => showResource<Convenio>(RESOURCE, id as number)
+    queryFn: async () => {
+      const response = await api.get(`${RESOURCE}/${id}`);
+      const payload = response.data as {
+        data?: {
+          convenio?: Convenio;
+        };
+      };
+
+      if (payload?.data?.convenio) {
+        return payload.data.convenio;
+      }
+
+      return response.data?.data as Convenio;
+    }
+  });
+}
+
+export function useConvenioDetail(id?: number, params?: { parcelas_page?: number; parcelas_per_page?: number; parcela_situacao?: string }) {
+  return useQuery({
+    enabled: Boolean(id),
+    queryKey: [RESOURCE, "detail-payload", id, params],
+    queryFn: async () => {
+      const response = await api.get(`${RESOURCE}/${id}`, { params });
+      const payload = response.data as { data?: ConvenioDetailPayload };
+      return payload.data as ConvenioDetailPayload;
+    }
   });
 }
 
@@ -50,6 +98,23 @@ export function useConvenioParcelas(id?: number, onlyOpen = false, options?: Lis
     queryFn: () => {
       const endpoint = onlyOpen ? `${RESOURCE}/${id}/parcelas-em-aberto` : `${RESOURCE}/${id}/parcelas`;
       return listResource<Parcela>(endpoint, mergeListParams({}, options));
+    }
+  });
+}
+
+export function useConvenioLookups(q?: string, limit = 100) {
+  return useQuery({
+    queryKey: [RESOURCE, "filtros", q, limit],
+    queryFn: async () => {
+      const response = await api.get(`${RESOURCE}/filtros`, {
+        params: {
+          q: q || undefined,
+          limit
+        }
+      });
+
+      const payload = response.data as { data?: ConvenioLookupData };
+      return payload.data as ConvenioLookupData;
     }
   });
 }
@@ -72,8 +137,9 @@ export function useUpdateConvenio() {
     mutationFn: ({ id, payload }: { id: number; payload: Record<string, unknown> }) =>
       updateResource<Convenio>(RESOURCE, id, payload),
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: [RESOURCE] });
+      queryClient.invalidateQueries({ queryKey: [RESOURCE, "list"] });
       queryClient.invalidateQueries({ queryKey: [RESOURCE, "detail", variables.id] });
+      queryClient.invalidateQueries({ queryKey: [RESOURCE, "detail-payload", variables.id] });
     }
   });
 }
@@ -84,7 +150,7 @@ export function useDeleteConvenio() {
   return useMutation({
     mutationFn: (id: number) => deleteResource(RESOURCE, id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [RESOURCE] });
+      queryClient.invalidateQueries({ queryKey: [RESOURCE, "list"] });
     }
   });
 }
@@ -95,7 +161,7 @@ export function useRestoreConvenio() {
   return useMutation({
     mutationFn: (id: number) => restoreResource(RESOURCE, id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [RESOURCE] });
+      queryClient.invalidateQueries({ queryKey: [RESOURCE, "list"] });
     }
   });
 }

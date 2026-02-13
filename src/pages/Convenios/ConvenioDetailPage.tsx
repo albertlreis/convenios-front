@@ -1,18 +1,19 @@
 import { useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useConvenio, useConvenioParcelas } from "@/api/hooks/convenios";
 import { usePatchParcelaPagamento } from "@/api/hooks/parcelas";
 import type { Parcela } from "@/api/types";
+import { publishToast } from "@/app/toastBus";
+import { AppLink } from "@/components/AppLink";
+import { DatePt } from "@/components/common/DatePt";
+import { Money } from "@/components/common/Money";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { DatePt } from "@/components/common/DatePt";
-import { Money } from "@/components/common/Money";
-import { ParcelasTable } from "@/pages/Convenios/components/ParcelasTable";
-import { ParcelaPagamentoDialog } from "@/pages/Convenios/components/ParcelaPagamentoDialog";
 import { FinanceiroCard } from "@/pages/Convenios/components/FinanceiroCard";
-import { publishToast } from "@/app/toastBus";
+import { ParcelaPagamentoDialog } from "@/pages/Convenios/components/ParcelaPagamentoDialog";
+import { ParcelasTable } from "@/pages/Convenios/components/ParcelasTable";
 
 export function ConvenioDetailPage() {
   const params = useParams();
@@ -35,17 +36,17 @@ export function ConvenioDetailPage() {
       <header className="rounded-lg border bg-card p-4 shadow-card">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="text-xl font-semibold">{convenio.data.codigo || "Sem codigo"}</h3>
+            <h3 className="text-xl font-semibold">{convenio.data.numero_convenio || "Convenio sem numero"}</h3>
             <p className="text-sm text-muted-foreground">
-              {convenio.data.orgao?.sigla || "-"} • {convenio.data.municipio_beneficiario?.nome || "-"}
+              {convenio.data.orgao?.sigla || "-"} | {convenio.data.municipio?.nome || "-"}
             </p>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" asChild>
-              <Link to="/convenios">Voltar</Link>
+              <AppLink to="/convenios">Voltar</AppLink>
             </Button>
             <Button asChild>
-              <Link to={`/convenios/${convenio.data.id}/editar`}>Editar</Link>
+              <AppLink to={`/convenios/${convenio.data.id}/editar`}>Editar</AppLink>
             </Button>
           </div>
         </div>
@@ -56,7 +57,9 @@ export function ConvenioDetailPage() {
           <Badge>
             Vigencia: <DatePt value={convenio.data.data_inicio} /> ate <DatePt value={convenio.data.data_fim} />
           </Badge>
-          <Badge>Aberto: <Money value={agg?.valor_em_aberto_total ?? 0} /></Badge>
+          <Badge>
+            Aberto: <Money value={agg?.valor_em_aberto_total ?? 0} />
+          </Badge>
         </div>
       </header>
 

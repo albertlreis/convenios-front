@@ -1,6 +1,7 @@
 import axios from "axios";
 import { normalizeApiError } from "@/api/errors";
 import { publishToast } from "@/app/toastBus";
+import { emitBackendSignal } from "@/app/backendStatusBus";
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1",
@@ -11,8 +12,17 @@ export const api = axios.create({
 });
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    emitBackendSignal("up");
+    return response;
+  },
   (error) => {
+    if (axios.isAxiosError(error) && error.response) {
+      emitBackendSignal("up");
+    } else {
+      emitBackendSignal("down");
+    }
+
     const normalized = normalizeApiError(error);
 
     if (normalized.status === 404) {

@@ -35,7 +35,8 @@ export function useMunicipioConvenios(municipioId?: number) {
       listResource<Convenio>("convenios", {
         municipio_id: municipioId,
         per_page: 100,
-        sort: "codigo"
+        orderBy: "numero_convenio",
+        direction: "asc"
       })
   });
 }

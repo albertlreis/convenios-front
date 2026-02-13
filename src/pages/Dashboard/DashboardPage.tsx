@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { useConvenios } from "@/api/hooks/convenios";
 import {
   useIndicadorEleitoresAtendidos,
@@ -8,6 +7,7 @@ import {
   useIndicadorQuantidadeComParcelasEmAberto,
   useIndicadorValoresEmAberto
 } from "@/api/hooks/indicadores";
+import { AppLink } from "@/components/AppLink";
 import { Money } from "@/components/common/Money";
 import { SkeletonCard } from "@/components/common/SkeletonCard";
 import { Button } from "@/components/ui/button";
@@ -57,7 +57,8 @@ export function DashboardPage() {
               <Money value={valoresAberto.data?.valor_em_aberto_total ?? 0} />
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Previsto: <Money value={valoresAberto.data?.valor_previsto_total ?? 0} /> • Pago: <Money value={valoresAberto.data?.valor_pago_total ?? 0} />
+              Previsto: <Money value={valoresAberto.data?.valor_previsto_total ?? 0} /> | Pago:{" "}
+              <Money value={valoresAberto.data?.valor_pago_total ?? 0} />
             </p>
           </Card>
         )}
@@ -135,14 +136,14 @@ export function DashboardPage() {
         <CardHeader>
           <CardTitle>Top 10 convenios com maior valor em aberto</CardTitle>
           <Button asChild variant="outline" size="sm">
-            <Link to="/convenios?sort=-valor_em_aberto_total&com_parcelas_em_aberto=1">Ver lista completa</Link>
+            <AppLink to="/convenios?sort=-valor_em_aberto_total&com_parcelas_em_aberto=1">Ver lista completa</AppLink>
           </Button>
         </CardHeader>
 
         <Table>
           <thead>
             <tr>
-              <Th>Codigo</Th>
+              <Th>Numero</Th>
               <Th>Municipio</Th>
               <Th>Parcelas abertas</Th>
               <Th>Valor em aberto</Th>
@@ -152,11 +153,11 @@ export function DashboardPage() {
             {(topConvenios.data?.items ?? []).map((convenio) => (
               <tr key={convenio.id}>
                 <Td>
-                  <Link className="font-medium text-primary hover:underline" to={`/convenios/${convenio.id}`}>
-                    {convenio.codigo || "-"}
-                  </Link>
+                  <AppLink className="font-medium text-primary hover:underline" to={`/convenios/${convenio.id}`}>
+                    {convenio.numero_convenio || "-"}
+                  </AppLink>
                 </Td>
-                <Td>{convenio.municipio_beneficiario?.nome || "-"}</Td>
+                <Td>{convenio.municipio?.nome || "-"}</Td>
                 <Td>{convenio.parcelas_agg?.parcelas_em_aberto ?? 0}</Td>
                 <Td>
                   <Money value={convenio.parcelas_agg?.valor_em_aberto_total ?? 0} />
