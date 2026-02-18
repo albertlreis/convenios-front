@@ -28,7 +28,7 @@ export function DashboardPage() {
     {
       page: 1,
       per_page: 10,
-      sort: "-valor_em_aberto_total"
+      sort: "-valor_em_aberto"
     }
   );
 
@@ -136,7 +136,7 @@ export function DashboardPage() {
         <CardHeader>
           <CardTitle>Top 10 convenios com maior valor em aberto</CardTitle>
           <Button asChild variant="outline" size="sm">
-            <AppLink to="/convenios?sort=-valor_em_aberto_total&com_parcelas_em_aberto=1">Ver lista completa</AppLink>
+            <AppLink to="/convenios?sort=-valor_em_aberto&com_parcelas_em_aberto=1">Ver lista completa</AppLink>
           </Button>
         </CardHeader>
 
@@ -144,6 +144,7 @@ export function DashboardPage() {
           <thead>
             <tr>
               <Th>Numero</Th>
+              <Th>Orgao</Th>
               <Th>Municipio</Th>
               <Th>Parcelas abertas</Th>
               <Th>Valor em aberto</Th>
@@ -157,6 +158,7 @@ export function DashboardPage() {
                     {convenio.numero_convenio || "-"}
                   </AppLink>
                 </Td>
+                <Td>{convenio.orgao?.sigla || convenio.orgao?.nome || "-"}</Td>
                 <Td>{convenio.municipio?.nome || "-"}</Td>
                 <Td>{convenio.parcelas_agg?.parcelas_em_aberto ?? 0}</Td>
                 <Td>

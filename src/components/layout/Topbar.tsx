@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 const pageTitles: Record<string, string> = {
   "/": "Dashboard",
   "/convenios": "Convenios",
+  "/gestao-municipal": "Gestao Municipal",
   "/municipios": "Municipios",
   "/orgaos": "Orgaos",
   "/partidos": "Partidos",

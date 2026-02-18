@@ -16,6 +16,7 @@ import { ParcelasListPage } from "@/pages/Parcelas/ParcelasListPage";
 import { ImportacoesConveniosPage } from "@/pages/Importacoes/ImportacoesConveniosPage";
 import { DemografiaPage } from "@/pages/Demografia/DemografiaPage";
 import { EleitoralPage } from "@/pages/Eleitoral/EleitoralPage";
+import { GestaoMunicipalPage } from "@/pages/GestaoMunicipal/GestaoMunicipalPage";
 
 export const router = createBrowserRouter([
   {
@@ -28,6 +29,7 @@ export const router = createBrowserRouter([
       { path: "convenios/:id", element: <ConvenioDetailPage /> },
       { path: "convenios/:id/editar", element: <ConvenioEditPage /> },
       { path: "parcelas", element: <ParcelasListPage /> },
+      { path: "gestao-municipal", element: <GestaoMunicipalPage /> },
       { path: "municipios", element: <MunicipiosListPage /> },
       { path: "municipios/:id", element: <MunicipioDetailPage /> },
       { path: "orgaos", element: <OrgaosListPage /> },
