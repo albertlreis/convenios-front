@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import type { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontal } from "lucide-react";
 import { useMunicipios, useCreateMunicipio, useDeleteMunicipio, useUpdateMunicipio } from "@/api/hooks/municipios";
 import { useMunicipioDemografias } from "@/api/hooks/municipioDemografias";
 import type { Municipio, MunicipioDemografia } from "@/api/types";
+import { AppLink } from "@/components/AppLink";
 import { DataTable } from "@/components/data/DataTable";
 import { Pagination } from "@/components/data/Pagination";
 import { ConfirmDialog } from "@/components/data/ConfirmDialog";
@@ -73,9 +74,9 @@ export function MunicipiosListPage() {
       accessorKey: "nome",
       header: "Municipio",
       cell: ({ row }) => (
-        <Link to={`/municipios/${row.original.id}`} className="text-primary hover:underline">
+        <AppLink to={`/municipios/${row.original.id}`} className="text-primary hover:underline">
           {row.original.nome}
-        </Link>
+        </AppLink>
       )
     },
     {

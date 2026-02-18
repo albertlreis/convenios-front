@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import type { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontal } from "lucide-react";
 import { useCreatePrefeito, useDeletePrefeito, usePrefeitos, useUpdatePrefeito } from "@/api/hooks/prefeitos";
 import type { Prefeito } from "@/api/types";
+import { AppLink } from "@/components/AppLink";
 import { DataTable } from "@/components/data/DataTable";
 import { Pagination } from "@/components/data/Pagination";
 import { ConfirmDialog } from "@/components/data/ConfirmDialog";
@@ -52,9 +53,9 @@ export function PrefeitosListPage() {
       id: "nome",
       header: "Nome completo",
       cell: ({ row }) => (
-        <Link className="text-primary hover:underline" to={`/prefeitos/${row.original.id}`}>
+        <AppLink className="text-primary hover:underline" to={`/prefeitos/${row.original.id}`}>
           {row.original.nome_completo || "-"}
-        </Link>
+        </AppLink>
       )
     },
     {
