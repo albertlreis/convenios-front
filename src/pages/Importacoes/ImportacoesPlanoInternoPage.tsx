@@ -65,6 +65,14 @@ function PendingTable({
     return Array.from(new Set(rows.map((item) => item.reason))).sort((a, b) => a.localeCompare(b));
   }, [rows]);
 
+  const reasonCounters = useMemo(() => {
+    const counters: Record<string, number> = {};
+    rows.forEach((item) => {
+      counters[item.reason] = (counters[item.reason] ?? 0) + 1;
+    });
+    return counters;
+  }, [rows]);
+
   const filteredRows = useMemo(() => {
     const normalizedSearch = search.trim().toLowerCase();
 
@@ -112,6 +120,18 @@ function PendingTable({
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder="Buscar por motivo, referencia ou payload"
         />
+      </div>
+      <div className="flex flex-wrap gap-2 px-4 pb-4">
+        {reasonOptions.map((reason) => (
+          <button
+            key={reason}
+            type="button"
+            className={`rounded px-2 py-1 text-xs ${reasonFilter === reason ? "bg-primary text-primary-foreground" : "bg-muted"}`}
+            onClick={() => onReasonFilterChange(reason)}
+          >
+            {reason} ({reasonCounters[reason] ?? 0})
+          </button>
+        ))}
       </div>
       <div className="overflow-x-auto">
         <Table>
@@ -388,6 +408,11 @@ export function ImportacoesPlanoInternoPage() {
           <CardHeader>
             <CardTitle>Pendencias: convenio_nao_encontrado</CardTitle>
           </CardHeader>
+          <div className="px-4 pb-2">
+            <Button size="sm" variant="outline" onClick={() => setReasonFilter("convenio_nao_encontrado")}>
+              Filtrar tabela geral por convenio_nao_encontrado
+            </Button>
+          </div>
           <div className="overflow-x-auto">
             <Table>
               <thead>
@@ -471,4 +496,3 @@ export function ImportacoesPlanoInternoPage() {
     </section>
   );
 }
-
