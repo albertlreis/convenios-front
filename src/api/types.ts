@@ -248,6 +248,39 @@ export interface ConvenioImportData {
   };
 }
 
+export interface ConvenioImportResumoPiConfirmacao {
+  sync_solicitado?: boolean;
+  sync_executado?: boolean;
+  sync_ignorado_motivo?: string | null;
+  linhas_processadas?: number;
+  pendencias?: number;
+  convenios_tocados_total?: number;
+  convenios_resolvidos_total?: number;
+  pi_upsert_rows_total?: number;
+  pi_removidos_total?: number;
+  orgaos_nao_encontrados_total?: number;
+  orgaos_validos_na_planilha?: string[];
+  convenios_nao_encontrados_total?: number;
+  convenios_nao_encontrados_lista?: string[];
+  convenios_nao_encontrados_por_orgao?: Record<string, number>;
+  convenios_excluidos_total?: number;
+  convenios_duplicados_excluidos_total?: number;
+}
+
+export interface ConvenioImportResumoPi {
+  tipo?: string;
+  sheets?: {
+    plano_interno?: {
+      encontrada?: boolean;
+      rows?: number;
+    };
+  };
+  convenios_nao_encontrados_total?: number;
+  convenios_nao_encontrados_lista?: string[];
+  convenios_nao_encontrados_por_orgao?: Record<string, number>;
+  confirmacao_pi_por_orgao?: ConvenioImportResumoPiConfirmacao;
+}
+
 export interface DemografiaListItem {
   id: number;
   municipio_id: number;
