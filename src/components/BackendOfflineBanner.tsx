@@ -23,7 +23,7 @@ export function BackendOfflineBanner() {
           onClick={async () => {
             setIsChecking(true);
             try {
-              await recheck();
+              await recheck({ force: true });
             } finally {
               setIsChecking(false);
             }

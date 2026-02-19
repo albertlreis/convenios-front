@@ -7,47 +7,32 @@ export type BackendStatus = "unknown" | "up" | "down";
 interface BackendStatusContextValue {
   backendStatus: BackendStatus;
   lastCheckedAt: number | null;
-  recheck: () => Promise<void>;
+  recheck: (options?: { force?: boolean }) => Promise<void>;
 }
 
 const BackendStatusContext = createContext<BackendStatusContextValue | undefined>(undefined);
-
-const POLL_INTERVAL_MS = 30_000;
 
 export function BackendStatusProvider({ children }: PropsWithChildren) {
   const [backendStatus, setBackendStatus] = useState<BackendStatus>("unknown");
   const [lastCheckedAt, setLastCheckedAt] = useState<number | null>(null);
   const mountedRef = useRef(false);
-  const inFlightRef = useRef<Promise<void> | null>(null);
 
   const updateStatus = useCallback((nextStatus: BackendStatus) => {
     setBackendStatus(nextStatus);
     setLastCheckedAt(Date.now());
   }, []);
 
-  const recheck = useCallback(async () => {
-    if (inFlightRef.current) {
-      return inFlightRef.current;
+  const recheck = useCallback(async (options?: { force?: boolean }) => {
+    const result = await checkBackendHealth({ force: options?.force });
+    if (!mountedRef.current) {
+      return;
     }
-
-    const run = (async () => {
-      const result = await checkBackendHealth();
-      if (!mountedRef.current) {
-        return;
-      }
-      updateStatus(result.ok ? "up" : "down");
-    })();
-
-    inFlightRef.current = run.finally(() => {
-      inFlightRef.current = null;
-    });
-
-    return inFlightRef.current;
+    updateStatus(result.ok ? "up" : "down");
   }, [updateStatus]);
 
   useEffect(() => {
     mountedRef.current = true;
-    void recheck();
+    void recheck({ force: true });
 
     const onVisibilityChange = () => {
       if (document.visibilityState === "visible") {
@@ -57,16 +42,9 @@ export function BackendStatusProvider({ children }: PropsWithChildren) {
 
     document.addEventListener("visibilitychange", onVisibilityChange);
 
-    const intervalId = window.setInterval(() => {
-      if (document.visibilityState === "visible") {
-        void recheck();
-      }
-    }, POLL_INTERVAL_MS);
-
     return () => {
       mountedRef.current = false;
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      window.clearInterval(intervalId);
     };
   }, [recheck]);
 
@@ -75,9 +53,12 @@ export function BackendStatusProvider({ children }: PropsWithChildren) {
       if (!mountedRef.current) {
         return;
       }
+      if (nextStatus === "down") {
+        void recheck();
+      }
       updateStatus(nextStatus);
     }, true);
-  }, [updateStatus]);
+  }, [updateStatus, recheck]);
 
   const value = useMemo(
     () => ({

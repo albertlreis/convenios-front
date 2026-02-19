@@ -5,15 +5,11 @@ import { cn } from "@/utils/cn";
 
 const links = [
   { to: "/", label: "Dashboard", end: true },
-  { to: "/convenios", label: "Convenios" },
-  { to: "/municipios", label: "Municipios" },
-  { to: "/orgaos", label: "Orgaos" },
-  { to: "/partidos", label: "Partidos" },
-  { to: "/prefeitos", label: "Prefeitos" },
-  { to: "/mandatos", label: "Mandatos" },
-  { to: "/demografia", label: "Demografia" },
-  { to: "/eleitoral", label: "Dados Eleitorais" },
-  { to: "/importacoes/convenios", label: "Importacoes" }
+  { to: "/convenios", label: "Convênios" },
+  { to: "/gestao-municipal", label: "Municípios" },
+  { to: "/orgaos", label: "Órgãos" },
+  { to: "/importacoes/convenios", label: "Importar Convênios" },
+  { to: "/importacoes/plano-interno", label: "Atualizar Plano Interno (PI)" }
 ];
 
 export function Sidebar() {
