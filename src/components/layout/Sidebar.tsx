@@ -5,9 +5,11 @@ import { cn } from "@/utils/cn";
 
 const links = [
   { to: "/", label: "Dashboard", end: true },
-  { to: "/convenios", label: "Convenios" },
-  { to: "/orgaos", label: "Orgaos" },
-  { to: "/importacoes/convenios", label: "Importacoes" }
+  { to: "/convenios", label: "Convênios" },
+  { to: "/gestao-municipal", label: "Municípios" },
+  { to: "/orgaos", label: "Órgãos" },
+  { to: "/importacoes/convenios", label: "Importar Convênios" },
+  { to: "/importacoes/plano-interno", label: "Atualizar Plano Interno (PI)" }
 ];
 
 export function Sidebar() {

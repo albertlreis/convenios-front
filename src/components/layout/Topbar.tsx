@@ -10,7 +10,9 @@ const pageTitles: Record<string, string> = {
   "/prefeitos": "Prefeitos",
   "/mandatos": "Mandatos",
   "/demografia": "Demografia",
-  "/eleitoral": "Dados Eleitorais"
+  "/eleitoral": "Dados Eleitorais",
+  "/importacoes/convenios": "Importar Convenios",
+  "/importacoes/plano-interno": "Atualizar Plano Interno (PI)"
 };
 
 export function Topbar() {
