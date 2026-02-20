@@ -76,11 +76,7 @@ export async function uploadPlanoInterno(file: File): Promise<ConvenioImportData
   const formData = new FormData();
   formData.append("arquivo", file);
 
-  const response = await api.post(`${RESOURCE}/upload-pi`, formData, {
-    headers: {
-      "Content-Type": "multipart/form-data"
-    }
-  });
+  const response = await api.post(`${RESOURCE}/upload-pi`, formData);
 
   return toEnvelope<ConvenioImportData>(response.data).data;
 }
@@ -130,11 +126,7 @@ export function useUploadConvenioImport() {
         files.forEach((file) => formData.append("files[]", file));
       }
 
-      const response = await api.post(`${RESOURCE}/upload`, formData, {
-        headers: {
-          "Content-Type": "multipart/form-data"
-        }
-      });
+      const response = await api.post(`${RESOURCE}/upload`, formData);
 
       return toUploadResults(toEnvelope<unknown>(response.data).data);
     },
