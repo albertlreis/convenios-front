@@ -248,6 +248,19 @@ export interface ConvenioImportData {
   };
 }
 
+export interface ConvenioImportUploadResult {
+  original_name: string;
+  import_id: number | null;
+  status: "OK" | "ERRO";
+  pendencias_count: number;
+  rows: {
+    lista: number;
+    parcelas: number;
+    plano_interno: number;
+  };
+  errors: string[];
+}
+
 export interface ConvenioImportResumoPiConfirmacao {
   sync_solicitado?: boolean;
   sync_executado?: boolean;

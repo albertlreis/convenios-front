@@ -231,7 +231,7 @@ export function ImportacoesPlanoInternoPage() {
     }
 
     const header = "numero_convenio";
-    const body = conveniosNaoEncontradosLista.map((numero) => `"${String(numero).replaceAll('"', '""')}"`).join("\n");
+    const body = conveniosNaoEncontradosLista.map((numero) => `"${String(numero).split('"').join('""')}"`).join("\n");
     const blob = new Blob([`${header}\n${body}`], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");

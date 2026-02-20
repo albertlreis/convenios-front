@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api/http";
-import type { ConvenioImportData } from "@/api/types";
+import type { ConvenioImportData, ConvenioImportUploadResult } from "@/api/types";
 import { publishToast } from "@/app/toastBus";
 import type { ApiError } from "@/api/errors";
 
@@ -14,6 +14,29 @@ const RESOURCE = "imports/convenios";
 
 function toEnvelope<T>(payload: unknown): ImportEnvelope<T> {
   return payload as ImportEnvelope<T>;
+}
+
+function toUploadResults(payload: unknown): ConvenioImportUploadResult[] {
+  if (Array.isArray(payload)) {
+    return payload as ConvenioImportUploadResult[];
+  }
+
+  const single = payload as ConvenioImportData;
+
+  return [
+    {
+      original_name: single.arquivo_nome,
+      import_id: single.id,
+      status: "OK",
+      pendencias_count: single.total_pendencias ?? 0,
+      rows: {
+        lista: single.total_lista_rows ?? 0,
+        parcelas: single.total_parcelas_rows ?? 0,
+        plano_interno: single.total_pi_rows ?? 0
+      },
+      errors: []
+    }
+  ];
 }
 
 function notifyImportError(error: unknown, fallbackTitle: string) {
@@ -95,9 +118,17 @@ export function useUploadConvenioImport() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (file: File) => {
+    mutationFn: async (files: File[]) => {
+      if (files.length === 0) {
+        return [];
+      }
+
       const formData = new FormData();
-      formData.append("arquivo", file);
+      if (files.length === 1) {
+        formData.append("arquivo", files[0]);
+      } else {
+        files.forEach((file) => formData.append("files[]", file));
+      }
 
       const response = await api.post(`${RESOURCE}/upload`, formData, {
         headers: {
@@ -105,12 +136,18 @@ export function useUploadConvenioImport() {
         }
       });
 
-      return toEnvelope<ConvenioImportData>(response.data).data;
+      return toUploadResults(toEnvelope<unknown>(response.data).data);
     },
-    onSuccess: (data) => {
+    onSuccess: (results) => {
       queryClient.invalidateQueries({ queryKey: [RESOURCE, "history"] });
-      queryClient.invalidateQueries({ queryKey: [RESOURCE, "detail", data.id] });
-    }
+      results
+        .map((result) => result.import_id)
+        .filter((importId): importId is number => typeof importId === "number")
+        .forEach((importId) => {
+          queryClient.invalidateQueries({ queryKey: [RESOURCE, "detail", importId] });
+        });
+    },
+    onError: (error) => notifyImportError(error, "Erro ao enviar planilhas")
   });
 }
 
