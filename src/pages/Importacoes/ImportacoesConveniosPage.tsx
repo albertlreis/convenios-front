@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useConfirmConvenioImport, useConvenioImport, useImportConveniosHistory, useUploadConvenioImport } from "@/api/hooks/imports";
-import type { ConvenioImportData, ConvenioImportPendingItem, ConvenioImportRowPreview } from "@/api/types";
+import type { ConvenioImportData, ConvenioImportPendingItem, ConvenioImportRowPreview, ConvenioImportUploadResult } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -127,7 +127,8 @@ function PendingTable({ rows }: { rows: ConvenioImportPendingItem[] }) {
 }
 
 export function ImportacoesConveniosPage() {
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [uploadResults, setUploadResults] = useState<ConvenioImportUploadResult[]>([]);
   const [selectedImportId, setSelectedImportId] = useState<number | undefined>(undefined);
   const [batchSize, setBatchSize] = useState("500");
 
@@ -151,21 +152,34 @@ export function ImportacoesConveniosPage() {
         <div className="grid gap-3 md:grid-cols-[1fr_auto_auto]">
           <Input
             type="file"
-            accept=".xlsx,.xls"
-            onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+            multiple
+            accept=".xlsx"
+            onChange={(event) => setFiles(Array.from(event.target.files ?? []))}
           />
           <Button
-            disabled={!file || uploadMutation.isPending}
+            disabled={files.length === 0 || uploadMutation.isPending}
             onClick={async () => {
-              if (!file) {
+              if (files.length === 0) {
                 return;
               }
-              const imported = await uploadMutation.mutateAsync(file);
-              setSelectedImportId(imported.id);
-              publishToast({ title: "Upload concluido", description: `Importacao #${imported.id}`, variant: "success" });
+              const results = await uploadMutation.mutateAsync(files);
+              setUploadResults(results);
+
+              const firstSuccess = results.find((item) => item.status === "OK" && typeof item.import_id === "number");
+              if (firstSuccess?.import_id) {
+                setSelectedImportId(firstSuccess.import_id);
+              }
+
+              const okCount = results.filter((item) => item.status === "OK").length;
+              const errorCount = results.length - okCount;
+              publishToast({
+                title: "Upload concluido",
+                description: `${okCount} arquivo(s) OK, ${errorCount} com erro`,
+                variant: errorCount > 0 ? "default" : "success"
+              });
             }}
           >
-            {uploadMutation.isPending ? "Enviando..." : "Enviar XLSX"}
+            {uploadMutation.isPending ? "Enviando..." : "Enviar planilhas"}
           </Button>
           <Button
             variant="outline"
@@ -185,7 +199,58 @@ export function ImportacoesConveniosPage() {
             {confirmMutation.isPending ? "Confirmando..." : "Confirmar Importacao"}
           </Button>
         </div>
+        {files.length > 0 ? (
+          <div className="mt-3 space-y-1 text-xs text-muted-foreground">
+            {files.map((selectedFile) => (
+              <p key={`${selectedFile.name}-${selectedFile.size}`}>{selectedFile.name}</p>
+            ))}
+          </div>
+        ) : null}
       </Card>
+
+      {uploadResults.length > 0 ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Resultado do envio</CardTitle>
+          </CardHeader>
+          <div className="overflow-x-auto">
+            <Table>
+              <thead>
+                <tr>
+                  <Th>Arquivo</Th>
+                  <Th>Status</Th>
+                  <Th>Rows</Th>
+                  <Th>Pendencias</Th>
+                  <Th>Erros</Th>
+                  <Th>Acoes</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {uploadResults.map((result, index) => (
+                  <tr key={`${index}-${result.original_name}-${result.import_id ?? "erro"}`}>
+                    <Td>{result.original_name}</Td>
+                    <Td>{result.status}</Td>
+                    <Td>
+                      L:{result.rows.lista} | P:{result.rows.parcelas} | PI:{result.rows.plano_interno}
+                    </Td>
+                    <Td>{result.pendencias_count}</Td>
+                    <Td>{result.errors.length > 0 ? result.errors.join(" | ") : "-"}</Td>
+                    <Td>
+                      {result.import_id ? (
+                        <Button size="sm" variant="outline" onClick={() => setSelectedImportId(result.import_id ?? undefined)}>
+                          Selecionar
+                        </Button>
+                      ) : (
+                        "-"
+                      )}
+                    </Td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </div>
+        </Card>
+      ) : null}
 
       <Card>
         <CardHeader>

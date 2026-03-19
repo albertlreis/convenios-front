@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
+import { api } from "@/api/http";
 import { useConvenio, useConvenioParcelas } from "@/api/hooks/convenios";
 import { usePatchParcelaPagamento } from "@/api/hooks/parcelas";
 import type { Parcela } from "@/api/types";
 import { publishToast } from "@/app/toastBus";
+import { FileDown } from "lucide-react";
 import { AppLink } from "@/components/AppLink";
 import { DatePt } from "@/components/common/DatePt";
 import { Money } from "@/components/common/Money";
@@ -18,11 +20,10 @@ import { ParcelasTable } from "@/pages/Convenios/components/ParcelasTable";
 export function ConvenioDetailPage() {
   const params = useParams();
   const convenioId = Number(params.id);
-  const [onlyOpen, setOnlyOpen] = useState(false);
   const [selectedParcela, setSelectedParcela] = useState<Parcela | undefined>(undefined);
 
   const convenio = useConvenio(convenioId);
-  const parcelas = useConvenioParcelas(convenioId, onlyOpen, { page: 1, per_page: 200 });
+  const parcelas = useConvenioParcelas(convenioId, false, { page: 1, per_page: 200 });
   const patchPagamento = usePatchParcelaPagamento();
 
   const agg = useMemo(() => convenio.data?.parcelas_agg, [convenio.data?.parcelas_agg]);
@@ -41,12 +42,32 @@ export function ConvenioDetailPage() {
               {convenio.data.orgao?.sigla || "-"} | {convenio.data.municipio?.nome || "-"}
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" asChild>
               <AppLink to="/convenios">Voltar</AppLink>
             </Button>
             <Button asChild>
               <AppLink to={`/convenios/${convenio.data.id}/editar`}>Editar</AppLink>
+            </Button>
+            <Button
+              variant="outline"
+              onClick={async () => {
+                try {
+                  const res = await api.get(`/convenios/${convenio.data.id}/pdf`, { responseType: "blob" });
+                  const blob = res.data as Blob;
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url;
+                  a.download = `convenio-${(convenio.data.numero_convenio || convenio.data.id).toString().replace(/[^0-9a-zA-Z-]/g, "-")}.pdf`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                } catch {
+                  publishToast({ title: "Erro ao exportar PDF", variant: "error" });
+                }
+              }}
+            >
+              <FileDown className="mr-1.5 h-4 w-4" />
+              Exportar PDF
             </Button>
           </div>
         </div>
@@ -73,9 +94,6 @@ export function ConvenioDetailPage() {
           <Card>
             <CardHeader>
               <CardTitle>Parcelas</CardTitle>
-              <Button variant="outline" size="sm" onClick={() => setOnlyOpen((current) => !current)}>
-                {onlyOpen ? "Mostrar todas" : "Somente em aberto"}
-              </Button>
             </CardHeader>
             <ParcelasTable parcelas={parcelas.data?.items ?? []} onEditarPagamento={setSelectedParcela} />
           </Card>

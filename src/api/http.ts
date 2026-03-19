@@ -27,6 +27,8 @@ api.interceptors.response.use(
 
     if (normalized.status === 404) {
       publishToast({ title: "Nao encontrado", description: normalized.message, variant: "error" });
+    } else if (normalized.status === 413) {
+      publishToast({ title: "Arquivo muito grande", description: normalized.message, variant: "error" });
     } else if ((normalized.status ?? 0) >= 500) {
       publishToast({ title: "Erro inesperado", description: normalized.message, variant: "error" });
     } else if (normalized.status === 422) {
