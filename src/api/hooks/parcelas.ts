@@ -32,7 +32,13 @@ export function useCreateParcela() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: Record<string, unknown>) => createResource<Parcela>(RESOURCE, payload),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] })
+    onSuccess: (_, vars) => {
+      queryClient.invalidateQueries({ queryKey: [RESOURCE] });
+      const convenioId = vars.convenio_id as number | undefined;
+      if (convenioId) {
+        queryClient.invalidateQueries({ queryKey: ["convenios", convenioId] });
+      }
+    }
   });
 }
 
@@ -41,9 +47,13 @@ export function useUpdateParcela() {
   return useMutation({
     mutationFn: ({ id, payload }: { id: number; payload: Record<string, unknown> }) =>
       updateResource<Parcela>(RESOURCE, id, payload),
-    onSuccess: (_, vars) => {
+    onSuccess: (data, vars) => {
       queryClient.invalidateQueries({ queryKey: [RESOURCE] });
       queryClient.invalidateQueries({ queryKey: [RESOURCE, "detail", vars.id] });
+      const convenioId = (data as Parcela)?.convenio_id;
+      if (convenioId) {
+        queryClient.invalidateQueries({ queryKey: ["convenios", convenioId] });
+      }
     }
   });
 }
@@ -51,8 +61,18 @@ export function useUpdateParcela() {
 export function useDeleteParcela() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => deleteResource(RESOURCE, id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: [RESOURCE] })
+    mutationFn: async (arg: number | { id: number; convenioId?: number }) => {
+      const params = typeof arg === "number" ? { id: arg, convenioId: undefined as number | undefined } : arg;
+      await deleteResource(RESOURCE, params.id);
+      return params;
+    },
+    onSuccess: (_, vars) => {
+      queryClient.invalidateQueries({ queryKey: [RESOURCE] });
+      const convenioId = typeof vars === "number" ? undefined : vars.convenioId;
+      if (convenioId) {
+        queryClient.invalidateQueries({ queryKey: ["convenios", convenioId] });
+      }
+    }
   });
 }
 

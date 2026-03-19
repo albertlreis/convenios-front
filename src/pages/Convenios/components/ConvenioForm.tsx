@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -6,12 +7,45 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { X } from "lucide-react";
+
+function PlanoInternoAddInput({ onAdd }: { onAdd: (codigo: string) => void }) {
+  const [value, setValue] = useState("");
+  return (
+    <div className="flex gap-1">
+      <Input
+        className="w-32"
+        placeholder="Codigo PI"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            onAdd(value);
+            setValue("");
+          }
+        }}
+      />
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        onClick={() => {
+          onAdd(value);
+          setValue("");
+        }}
+      >
+        Adicionar
+      </Button>
+    </div>
+  );
+}
 
 const convenioSchema = z.object({
   orgao_id: z.coerce.number().optional().or(z.nan().transform(() => undefined)),
   municipio_id: z.coerce.number().optional().or(z.nan().transform(() => undefined)),
   numero_convenio: z.string().optional(),
-  plano_interno: z.string().regex(/^[A-Za-z0-9]{11}$/).optional().or(z.literal("")),
+  planos_internos: z.array(z.string().max(32)).optional(),
   convenente_nome: z.string().optional(),
   grupo_despesa: z.string().optional(),
   objeto: z.string().optional(),
@@ -45,7 +79,7 @@ export function ConvenioForm({
       orgao_id: initialValue?.orgao_id ?? undefined,
       municipio_id: initialValue?.municipio_id ?? undefined,
       numero_convenio: initialValue?.numero_convenio || "",
-      plano_interno: initialValue?.plano_interno || "",
+      planos_internos: (initialValue?.planos_internos ?? initialValue?.planos_internos_detalhes?.map((p) => p.codigo) ?? (initialValue?.plano_interno ? [initialValue.plano_interno] : [])) as string[],
       convenente_nome: initialValue?.convenente_nome || "",
       grupo_despesa: initialValue?.grupo_despesa || "",
       objeto: initialValue?.objeto || "",
@@ -63,9 +97,13 @@ export function ConvenioForm({
     <form
       className="grid gap-3"
       onSubmit={form.handleSubmit(async (values) => {
-        const payload = Object.fromEntries(
-          Object.entries(values).map(([key, value]) => [key, value === "" ? null : value])
+        const { planos_internos, ...rest } = values;
+        const payload: Record<string, unknown> = Object.fromEntries(
+          Object.entries(rest).map(([key, value]) => [key, value === "" ? null : value])
         );
+        if (planos_internos && planos_internos.length > 0) {
+          payload.planos_internos = planos_internos.filter(Boolean);
+        }
         await onSubmit(payload);
       })}
     >
@@ -75,8 +113,36 @@ export function ConvenioForm({
           <Input {...form.register("numero_convenio")} />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium">Plano interno (11)</label>
-          <Input {...form.register("plano_interno")} />
+          <label className="mb-1 block text-xs font-medium">Planos internos</label>
+          <div className="flex flex-wrap gap-2">
+            {(form.watch("planos_internos") ?? []).map((codigo, idx) => (
+              <span key={idx} className="inline-flex items-center gap-1 rounded border bg-muted/50 px-2 py-1 text-sm">
+                {codigo}
+                <button
+                  type="button"
+                  className="rounded p-0.5 hover:bg-destructive/20"
+                  onClick={() => {
+                    const current = form.getValues("planos_internos") ?? [];
+                    form.setValue(
+                      "planos_internos",
+                      current.filter((_, i) => i !== idx)
+                    );
+                  }}
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </span>
+            ))}
+            <PlanoInternoAddInput
+              onAdd={(codigo) => {
+                const trimmed = codigo.trim().toUpperCase();
+                if (!trimmed) return;
+                const current = form.getValues("planos_internos") ?? [];
+                if (current.includes(trimmed)) return;
+                form.setValue("planos_internos", [...current, trimmed]);
+              }}
+            />
+          </div>
         </div>
 
         <div>
