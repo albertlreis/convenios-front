@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronUp, RefreshCcw, Search, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, ChevronUp, FileDown, RefreshCcw, Search, SlidersHorizontal } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
+import { api } from "@/api/http";
 import { useConvenioDetail, useConvenioLookups, useConvenios } from "@/api/hooks/convenios";
 import type { Convenio, ConvenioFilters } from "@/api/types";
+import { publishToast } from "@/app/toastBus";
 import { AppLink } from "@/components/AppLink";
 import { DatePt } from "@/components/common/DatePt";
 import { Money } from "@/components/common/Money";
@@ -104,7 +106,6 @@ export function ConveniosListPage() {
   const direction = (searchParams.get("direction") as "asc" | "desc") ?? "desc";
   const selectedConvenioId = toNumber(searchParams.get("convenio_id"));
   const parcelasPage = toNumber(searchParams.get("parcelas_page")) ?? 1;
-  const parcelaSituacao = searchParams.get("parcela_situacao") || undefined;
 
   const appliedFilters = useMemo(() => readFilters(searchParams), [searchParams]);
   const [draftFilters, setDraftFilters] = useState<ConvenioFilters>(appliedFilters);
@@ -126,8 +127,7 @@ export function ConveniosListPage() {
   const lookups = useConvenioLookups(undefined, 300);
   const convenioDetail = useConvenioDetail(selectedConvenioId, {
     parcelas_page: parcelasPage,
-    parcelas_per_page: 8,
-    parcela_situacao: parcelaSituacao
+    parcelas_per_page: 25
   });
 
   function setParam(key: string, value: string | number | undefined) {
@@ -175,6 +175,7 @@ export function ConveniosListPage() {
     const next = new URLSearchParams(searchParams);
     next.set("convenio_id", String(convenio.id));
     next.set("parcelas_page", "1");
+    next.delete("parcela_situacao");
     setSearchParams(next, { replace: true });
   }
 
@@ -456,7 +457,6 @@ export function ConveniosListPage() {
                 <TabsList>
                   <TabsTrigger value="geral">Geral</TabsTrigger>
                   <TabsTrigger value="parcelas">Parcelas</TabsTrigger>
-                  <TabsTrigger value="pi">Plano interno</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="geral" className="mt-3 space-y-2 text-sm">
@@ -466,19 +466,35 @@ export function ConveniosListPage() {
                     <div><p className="text-xs text-muted-foreground">Inicio</p><p><DatePt value={convenioDetail.data.convenio.data_inicio} /></p></div>
                     <div><p className="text-xs text-muted-foreground">Fim</p><p><DatePt value={convenioDetail.data.convenio.data_fim} /></p></div>
                     <div className="col-span-2"><p className="text-xs text-muted-foreground">Objeto</p><p>{convenioDetail.data.convenio.objeto || "-"}</p></div>
+                    <div className="col-span-2"><p className="text-xs text-muted-foreground">Plano interno</p><p>{(convenioDetail.data.convenio.planos_internos_detalhes ?? []).length > 0 ? (convenioDetail.data.convenio.planos_internos_detalhes ?? []).map((pi) => pi.codigo).join(", ") : "Nenhum vinculado"}</p></div>
                   </div>
-                  <div className="flex gap-2 pt-1">
+                  <div className="flex flex-wrap gap-2 pt-1">
                     <Button asChild size="sm" variant="outline"><AppLink to={`/convenios/${convenioDetail.data.convenio.id}/editar`}>Editar</AppLink></Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={async () => {
+                        try {
+                          const res = await api.get(`/convenios/${convenioDetail.data.convenio.id}/pdf`, { responseType: "blob" });
+                          const blob = res.data as Blob;
+                          const url = URL.createObjectURL(blob);
+                          const a = document.createElement("a");
+                          a.href = url;
+                          a.download = `convenio-${(convenioDetail.data.convenio.numero_convenio || convenioDetail.data.convenio.id).toString().replace(/[^0-9a-zA-Z-]/g, "-")}.pdf`;
+                          a.click();
+                          URL.revokeObjectURL(url);
+                        } catch {
+                          publishToast({ title: "Erro ao exportar PDF", variant: "error" });
+                        }
+                      }}
+                    >
+                      <FileDown className="mr-1.5 h-4 w-4" />
+                      Exportar PDF
+                    </Button>
                   </div>
                 </TabsContent>
 
                 <TabsContent value="parcelas" className="mt-3 space-y-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button size="sm" variant={parcelaSituacao === undefined ? "default" : "outline"} onClick={() => { setParam("parcela_situacao", undefined); setParam("parcelas_page", 1); }}>Todas</Button>
-                    <Button size="sm" variant={parcelaSituacao === "PAGA" ? "default" : "outline"} onClick={() => { setParam("parcela_situacao", "PAGA"); setParam("parcelas_page", 1); }}>Pagas</Button>
-                    <Button size="sm" variant={parcelaSituacao === "EM_ABERTO" ? "default" : "outline"} onClick={() => { setParam("parcela_situacao", "EM_ABERTO"); setParam("parcelas_page", 1); }}>Em aberto</Button>
-                  </div>
-
                   <div className="max-h-[320px] overflow-auto rounded border">
                     <Table>
                       <thead><tr><Th>#</Th><Th>Status</Th><Th>Previsto</Th><Th>Pago</Th><Th>Data pagamento</Th></tr></thead>
@@ -507,14 +523,6 @@ export function ConveniosListPage() {
                     onPageChange={(nextPage) => setParam("parcelas_page", nextPage)}
                     onPerPageChange={() => {}}
                   />
-                </TabsContent>
-
-                <TabsContent value="pi" className="mt-3 space-y-2">
-                  {(convenioDetail.data.convenio.planos_internos_detalhes ?? []).length > 0 ? (
-                    <div className="flex flex-wrap gap-2">{(convenioDetail.data.convenio.planos_internos_detalhes ?? []).map((pi) => <Badge key={pi.id} className="bg-secondary/70">{pi.codigo}</Badge>)}</div>
-                  ) : (
-                    <p className="text-sm text-muted-foreground">Nenhum plano interno vinculado.</p>
-                  )}
                 </TabsContent>
               </Tabs>
             </div>
