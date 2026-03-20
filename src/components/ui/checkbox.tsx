@@ -6,7 +6,7 @@ export function Checkbox({ className, ...props }: CheckboxPrimitive.CheckboxProp
   return (
     <CheckboxPrimitive.Root
       className={cn(
-        "h-4 w-4 rounded border border-input bg-card text-primary ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "h-[18px] w-[18px] rounded-md border border-input bg-surface text-primary shadow-sm outline-none transition focus-visible:ring-4 focus-visible:ring-primary/10 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
         className
       )}
       {...props}

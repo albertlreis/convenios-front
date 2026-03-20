@@ -22,6 +22,17 @@ export interface ApiResult<T> {
   raw?: unknown;
 }
 
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  is_active: boolean;
+  force_password_change: boolean;
+  deleted_at?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
 export interface RegiaoIntegracao {
   id: number;
   descricao: string;
@@ -52,6 +63,8 @@ export interface Orgao {
   sigla?: string | null;
   nome?: string | null;
   codigo_sigplan?: number | null;
+  convenios_vinculados_count?: number;
+  pode_excluir?: boolean;
   deleted_at?: string | null;
 }
 
@@ -119,6 +132,7 @@ export interface Convenio {
   id: number;
   orgao_id?: number | null;
   numero_convenio?: string | null;
+  ano_referencia?: number | null;
   municipio_id?: number | null;
   convenente_nome?: string | null;
   plano_interno?: string | null;
@@ -184,6 +198,26 @@ export interface ConvenioLookupData {
   orgaos: Array<{ id: number; sigla?: string | null; nome?: string | null }>;
   municipios: Array<{ id: number; nome: string; uf?: string | null }>;
   planos_internos: Array<{ id: number; codigo: string }>;
+}
+
+export type ConvenioExportColumnId =
+  | "orgao"
+  | "municipio"
+  | "numero_convenio"
+  | "objeto"
+  | "parcelas_total"
+  | "parcelas_pagas"
+  | "valor_total"
+  | "valor_pago"
+  | "valor_em_aberto"
+  | "planos_internos"
+  | "situacao_financeira"
+  | "convenente_nome";
+
+export interface ConveniosExcelExportConfig {
+  columns: ConvenioExportColumnId[];
+  expand_open_parcelas?: boolean;
+  open_parcelas_limit?: number;
 }
 
 export interface ConvenioDetailPayload {

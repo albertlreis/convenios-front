@@ -1,48 +1,98 @@
 import type { Config } from "tailwindcss";
 
+const color = (token: string) => `rgb(var(${token}) / <alpha-value>)`;
+
 const config: Config = {
   darkMode: ["class"],
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['"Figtree"', "sans-serif"]
+      },
       colors: {
-        border: "hsl(22 25% 82%)",
-        input: "hsl(22 25% 82%)",
-        ring: "hsl(16 70% 45%)",
-        background: "hsl(36 33% 97%)",
-        foreground: "hsl(18 33% 15%)",
+        border: color("--border"),
+        borderStrong: color("--border-strong"),
+        input: color("--input"),
+        ring: color("--ring"),
+        background: color("--background"),
+        foreground: color("--foreground"),
+        tablehead: color("--table-header"),
+        link: {
+          DEFAULT: color("--link"),
+          hover: color("--link-hover")
+        },
+        surface: {
+          DEFAULT: color("--surface"),
+          foreground: color("--surface-foreground")
+        },
         primary: {
-          DEFAULT: "hsl(16 70% 45%)",
-          foreground: "hsl(36 33% 97%)"
+          DEFAULT: color("--primary"),
+          foreground: color("--primary-foreground"),
+          hover: color("--primary-hover")
         },
         secondary: {
-          DEFAULT: "hsl(205 35% 30%)",
-          foreground: "hsl(36 33% 97%)"
+          DEFAULT: color("--secondary"),
+          foreground: color("--secondary-foreground")
         },
         muted: {
-          DEFAULT: "hsl(35 32% 90%)",
-          foreground: "hsl(21 20% 40%)"
+          DEFAULT: color("--muted"),
+          foreground: color("--muted-foreground")
         },
         accent: {
-          DEFAULT: "hsl(46 100% 68%)",
-          foreground: "hsl(24 25% 20%)"
+          DEFAULT: color("--accent"),
+          foreground: color("--accent-foreground")
+        },
+        info: {
+          DEFAULT: color("--info"),
+          foreground: color("--info-foreground")
+        },
+        success: {
+          DEFAULT: color("--success"),
+          foreground: color("--success-foreground")
+        },
+        warning: {
+          DEFAULT: color("--warning"),
+          foreground: color("--warning-foreground")
         },
         destructive: {
-          DEFAULT: "hsl(0 72% 51%)",
-          foreground: "hsl(36 33% 97%)"
+          DEFAULT: color("--destructive"),
+          foreground: color("--destructive-foreground")
         },
         card: {
-          DEFAULT: "hsl(36 33% 99%)",
-          foreground: "hsl(18 33% 15%)"
+          DEFAULT: color("--card"),
+          foreground: color("--card-foreground")
+        },
+        sidebar: {
+          DEFAULT: color("--sidebar"),
+          foreground: color("--sidebar-foreground"),
+          accent: color("--sidebar-accent"),
+          "accent-foreground": color("--sidebar-accent-foreground"),
+          border: color("--sidebar-border"),
+          ring: color("--sidebar-ring")
         }
       },
       borderRadius: {
-        lg: "0.9rem",
-        md: "0.6rem",
-        sm: "0.4rem"
+        sm: "var(--radius-sm)",
+        md: "var(--radius-md)",
+        lg: "var(--radius-lg)",
+        xl: "var(--radius-xl)",
+        "2xl": "calc(var(--radius-xl) + 0.5rem)"
       },
       boxShadow: {
-        card: "0 10px 30px rgba(0, 0, 0, 0.08)"
+        card: "var(--shadow-card)",
+        soft: "var(--shadow-soft)",
+        elevated: "var(--shadow-elevated)",
+        sidebar: "var(--shadow-sidebar)"
+      },
+      keyframes: {
+        shimmer: {
+          "0%": { backgroundPosition: "200% 0" },
+          "100%": { backgroundPosition: "-200% 0" }
+        }
+      },
+      animation: {
+        shimmer: "shimmer 2s linear infinite"
       }
     }
   },

@@ -1,6 +1,6 @@
 import type { ConvenioFilters, Municipio, Orgao, Partido } from "@/api/types";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/select";
+import { SearchableSelect } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 
@@ -18,51 +18,62 @@ export function ConvenioFilters({ value, municipios, orgaos, partidos, onChange,
     <div className="grid gap-3 md:grid-cols-4">
       <div>
         <label className="mb-1 block text-xs font-medium">Municipio</label>
-        <NativeSelect
-          value={value.municipio_id ?? ""}
-          onChange={(event) =>
-            onChange({ ...value, municipio_id: event.target.value ? Number(event.target.value) : undefined })
+        <SearchableSelect
+          onValueChange={(nextValue) =>
+            onChange({ ...value, municipio_id: nextValue ? Number(nextValue) : undefined })
           }
-        >
-          <option value="">Todos</option>
-          {municipios.map((municipio) => (
-            <option key={municipio.id} value={municipio.id}>
-              {municipio.nome}
-            </option>
-          ))}
-        </NativeSelect>
+          options={[
+            { value: "", label: "Todos" },
+            ...municipios.map((municipio) => ({
+              value: String(municipio.id),
+              label: municipio.nome,
+              keywords: municipio.uf || ""
+            }))
+          ]}
+          searchPlaceholder="Pesquisar município"
+          title="Selecionar município"
+          value={value.municipio_id ? String(value.municipio_id) : ""}
+        />
       </div>
 
       <div>
         <label className="mb-1 block text-xs font-medium">Orgao</label>
-        <NativeSelect
-          value={value.orgao_id ?? ""}
-          onChange={(event) => onChange({ ...value, orgao_id: event.target.value ? Number(event.target.value) : undefined })}
-        >
-          <option value="">Todos</option>
-          {orgaos.map((orgao) => (
-            <option key={orgao.id} value={orgao.id}>
-              {orgao.sigla || orgao.nome || `Orgao ${orgao.id}`}
-            </option>
-          ))}
-        </NativeSelect>
+        <SearchableSelect
+          onValueChange={(nextValue) =>
+            onChange({ ...value, orgao_id: nextValue ? Number(nextValue) : undefined })
+          }
+          options={[
+            { value: "", label: "Todos" },
+            ...orgaos.map((orgao) => ({
+              value: String(orgao.id),
+              label: orgao.sigla || orgao.nome || `Orgao ${orgao.id}`,
+              keywords: orgao.nome || ""
+            }))
+          ]}
+          searchPlaceholder="Pesquisar órgão"
+          title="Selecionar órgão"
+          value={value.orgao_id ? String(value.orgao_id) : ""}
+        />
       </div>
 
       <div>
         <label className="mb-1 block text-xs font-medium">Partido vigente</label>
-        <NativeSelect
-          value={value.partido_id ?? ""}
-          onChange={(event) =>
-            onChange({ ...value, partido_id: event.target.value ? Number(event.target.value) : undefined })
+        <SearchableSelect
+          onValueChange={(nextValue) =>
+            onChange({ ...value, partido_id: nextValue ? Number(nextValue) : undefined })
           }
-        >
-          <option value="">Todos</option>
-          {partidos.map((partido) => (
-            <option key={partido.id} value={partido.id}>
-              {partido.sigla || partido.nome || `Partido ${partido.id}`}
-            </option>
-          ))}
-        </NativeSelect>
+          options={[
+            { value: "", label: "Todos" },
+            ...partidos.map((partido) => ({
+              value: String(partido.id),
+              label: partido.sigla || partido.nome || `Partido ${partido.id}`,
+              keywords: partido.nome || ""
+            }))
+          ]}
+          searchPlaceholder="Pesquisar partido"
+          title="Selecionar partido"
+          value={value.partido_id ? String(value.partido_id) : ""}
+        />
       </div>
 
       <div>

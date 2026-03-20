@@ -1,5 +1,9 @@
 import { createBrowserRouter } from "react-router-dom";
+import { GuestOnly, RequireAuth, RequirePasswordChange } from "@/components/auth/AuthGuards";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { PortalShell } from "@/components/layout/PortalShell";
+import { ForcePasswordChangePage } from "@/pages/Auth/ForcePasswordChangePage";
+import { LoginPage } from "@/pages/Auth/LoginPage";
 import { DashboardPage } from "@/pages/Dashboard/DashboardPage";
 import { ConveniosListPage } from "@/pages/Convenios/ConveniosListPage";
 import { ConvenioDetailPage } from "@/pages/Convenios/ConvenioDetailPage";
@@ -18,11 +22,33 @@ import { ImportacoesPlanoInternoPage } from "@/pages/Importacoes/ImportacoesPlan
 import { DemografiaPage } from "@/pages/Demografia/DemografiaPage";
 import { EleitoralPage } from "@/pages/Eleitoral/EleitoralPage";
 import { GestaoMunicipalPage } from "@/pages/GestaoMunicipal/GestaoMunicipalPage";
+import { PortalConveniosPage } from "@/pages/Portal/PortalConveniosPage";
+import { UsersListPage } from "@/pages/Users/UsersListPage";
 
 export const router = createBrowserRouter([
   {
+    path: "/login",
+    element: (
+      <GuestOnly>
+        <LoginPage />
+      </GuestOnly>
+    )
+  },
+  {
+    path: "/trocar-senha",
+    element: (
+      <RequirePasswordChange>
+        <ForcePasswordChangePage />
+      </RequirePasswordChange>
+    )
+  },
+  {
     path: "/",
-    element: <AppLayout />,
+    element: (
+      <RequireAuth>
+        <AppLayout />
+      </RequireAuth>
+    ),
     children: [
       { index: true, element: <DashboardPage /> },
       { path: "convenios", element: <ConveniosListPage /> },
@@ -34,6 +60,7 @@ export const router = createBrowserRouter([
       { path: "municipios", element: <MunicipiosListPage /> },
       { path: "municipios/:id", element: <MunicipioDetailPage /> },
       { path: "orgaos", element: <OrgaosListPage /> },
+      { path: "usuarios", element: <UsersListPage /> },
       { path: "partidos", element: <PartidosListPage /> },
       { path: "prefeitos", element: <PrefeitosListPage /> },
       { path: "prefeitos/:id", element: <PrefeitoDetailPage /> },
@@ -43,5 +70,10 @@ export const router = createBrowserRouter([
       { path: "importacoes/convenios", element: <ImportacoesConveniosPage /> },
       { path: "importacoes/plano-interno", element: <ImportacoesPlanoInternoPage /> }
     ]
+  },
+  {
+    path: "/portal",
+    element: <PortalShell />,
+    children: [{ path: "convenios", element: <PortalConveniosPage /> }]
   }
 ]);

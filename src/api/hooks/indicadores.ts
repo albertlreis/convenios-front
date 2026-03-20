@@ -2,6 +2,21 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/api/http";
 import { parseItemResponse } from "@/api/pagination";
 
+export function useIndicadoresHome() {
+  return useQuery({
+    queryKey: ["indicadores", "home"],
+    queryFn: async () => {
+      const response = await api.get("convenios/indicadores/home");
+      return parseItemResponse<{
+        convenios_encerrados: number;
+        convenios_com_parcelas_em_aberto: number;
+        valor_pago_total: string;
+        valor_em_aberto_total: string;
+      }>(response.data);
+    }
+  });
+}
+
 export function useIndicadorQuantidadeComParcelasEmAberto() {
   return useQuery({
     queryKey: ["indicadores", "quantidade-aberto"],

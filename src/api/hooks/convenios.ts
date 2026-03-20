@@ -7,11 +7,78 @@ import {
   restoreResource,
   updateResource
 } from "@/api/crud";
-import type { Convenio, ConvenioDetailPayload, ConvenioFilters, ConvenioLookupData, Parcela } from "@/api/types";
+import type {
+  Convenio,
+  ConvenioDetailPayload,
+  ConvenioFilters,
+  ConvenioLookupData,
+  ConveniosExcelExportConfig,
+  Parcela
+} from "@/api/types";
 import { mergeListParams, type ListOptions } from "@/api/hooks/common";
 import type { ParsedList } from "@/api/pagination";
 
 const RESOURCE = "convenios";
+
+async function downloadFile(
+  url: string,
+  contentType: string,
+  fallbackName: string
+) {
+  const response = await api.get(url, {
+    responseType: "blob"
+  });
+
+  const blob = new Blob([response.data], { type: contentType });
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = objectUrl;
+  link.download = fallbackName;
+  link.click();
+  URL.revokeObjectURL(objectUrl);
+}
+
+export async function downloadConvenioPdf(id: number, fileName?: string) {
+  const fallbackName = fileName && fileName.trim() ? fileName.trim() : `convenio-${id}.pdf`;
+  return downloadFile(
+    `${RESOURCE}/${id}/pdf`,
+    "application/pdf",
+    fallbackName.endsWith(".pdf") ? fallbackName : `${fallbackName}.pdf`
+  );
+}
+export async function downloadConveniosExcel(
+  filters: ConvenioFilters,
+  config: ConveniosExcelExportConfig,
+  fileName?: string
+) {
+  const params = {
+    ...filters,
+    com_parcelas_em_aberto:
+      filters.com_parcelas_em_aberto === undefined ? undefined : filters.com_parcelas_em_aberto ? 1 : 0,
+    pi: filters.pi?.length ? filters.pi : undefined,
+    columns: config.columns,
+    expand_open_parcelas: config.expand_open_parcelas ? 1 : 0,
+    open_parcelas_limit: config.expand_open_parcelas ? config.open_parcelas_limit ?? 1 : undefined
+  };
+
+  const fallbackName =
+    fileName && fileName.trim() ? fileName.trim() : `convenios-filtrados-${new Date().toISOString().slice(0, 10)}.xlsx`;
+
+  const response = await api.get(`${RESOURCE}/export/excel`, {
+    params,
+    responseType: "blob"
+  });
+
+  const blob = new Blob([response.data], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  });
+  const objectUrl = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = objectUrl;
+  link.download = fallbackName.endsWith(".xlsx") ? fallbackName : `${fallbackName}.xlsx`;
+  link.click();
+  URL.revokeObjectURL(objectUrl);
+}
 
 export function useConvenios(filters: ConvenioFilters, options: ListOptions & { sort?: string }) {
   const orderBy = filters.orderBy ?? "updated_at";

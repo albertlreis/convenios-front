@@ -16,7 +16,7 @@ export function ConvenioCreatePage() {
     <section className="space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle>Novo convenio</CardTitle>
+          <CardTitle>Novo convênio</CardTitle>
         </CardHeader>
 
         <ConvenioForm
@@ -25,7 +25,7 @@ export function ConvenioCreatePage() {
           loading={createConvenio.isPending}
           onSubmit={async (payload) => {
             const created = await createConvenio.mutateAsync(payload);
-            publishToast({ title: "Convenio criado", variant: "success" });
+            publishToast({ title: "Convênio criado", variant: "success" });
             navigate(`/convenios/${created.id}`);
           }}
         />

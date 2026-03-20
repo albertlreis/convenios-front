@@ -1,5 +1,20 @@
-import { formatMoney } from "@/utils/format";
+import { formatMoney, formatMoneyCompact } from "@/utils/format";
 
-export function Money({ value }: { value: number | string | null | undefined }) {
-  return <span>{formatMoney(value)}</span>;
+export function Money({
+  value,
+  compact = false,
+  className
+}: {
+  value: number | string | null | undefined;
+  compact?: boolean;
+  className?: string;
+}) {
+  const fullValue = formatMoney(value);
+  const content = compact ? formatMoneyCompact(value) : fullValue;
+
+  return (
+    <span className={className} title={compact ? fullValue : undefined}>
+      {content}
+    </span>
+  );
 }

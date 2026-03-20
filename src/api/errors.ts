@@ -8,6 +8,10 @@ export interface ApiError {
 }
 
 export function normalizeApiError(error: AxiosError | unknown): ApiError {
+  if (error && typeof error === "object" && "message" in error && typeof error.message === "string") {
+    return error as ApiError;
+  }
+
   const unknownError = {
     message: "Erro inesperado na requisicao.",
     raw: error
@@ -32,6 +36,14 @@ export function normalizeApiError(error: AxiosError | unknown): ApiError {
       status,
       message: firstMessage || "Falha de validacao.",
       validationErrors: data?.errors,
+      raw: error
+    };
+  }
+
+  if (status === 409) {
+    return {
+      status,
+      message: data?.message || "Operacao bloqueada por regra de negocio.",
       raw: error
     };
   }

@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { Parcela } from "@/api/types";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/select";
+import { SearchableSelect } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 
@@ -63,7 +63,7 @@ export function ParcelaPagamentoDialog({
             onClose();
           })}
         >
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid gap-3 lg:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-medium">Data pagamento</label>
               <Input type="date" {...form.register("data_pagamento")} />
@@ -83,12 +83,22 @@ export function ParcelaPagamentoDialog({
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium">Situacao</label>
-              <NativeSelect {...form.register("situacao")}>
-                <option value="">Auto</option>
-                <option value="PREVISTA">PREVISTA</option>
-                <option value="PAGA">PAGA</option>
-                <option value="CANCELADA">CANCELADA</option>
-              </NativeSelect>
+              <SearchableSelect
+                onValueChange={(nextValue) =>
+                  form.setValue("situacao", (nextValue as "PREVISTA" | "PAGA" | "CANCELADA" | "") || undefined, {
+                    shouldValidate: true
+                  })
+                }
+                options={[
+                  { value: "", label: "Auto" },
+                  { value: "PREVISTA", label: "PREVISTA" },
+                  { value: "PAGA", label: "PAGA" },
+                  { value: "CANCELADA", label: "CANCELADA" }
+                ]}
+                searchPlaceholder="Pesquisar situação"
+                title="Selecionar situação"
+                value={form.watch("situacao") ?? ""}
+              />
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium">Numero da NE</label>
@@ -114,7 +124,7 @@ export function ParcelaPagamentoDialog({
             <Textarea rows={3} {...form.register("observacoes")} />
           </div>
 
-          <div className="flex justify-end gap-2">
+          <div className="sticky bottom-0 z-10 w-full bg-card/95 pt-4 pb-2 flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={onClose}>
               Cancelar
             </Button>

@@ -218,7 +218,7 @@ export function ParcelasListPage() {
           </DialogHeader>
 
           <form
-            className="grid gap-3 md:grid-cols-2"
+            className="grid gap-3 lg:grid-cols-2"
             onSubmit={async (event) => {
               event.preventDefault();
               const payload = {
@@ -308,11 +308,11 @@ export function ParcelasListPage() {
                 onChange={(event) => setForm((current) => ({ ...current, valor_empenhado: event.target.value }))}
               />
             </div>
-            <div className="md:col-span-2">
+            <div className="lg:col-span-2">
               <label className="mb-1 block text-xs font-medium">Observacoes</label>
               <Input value={form.observacoes} onChange={(event) => setForm((current) => ({ ...current, observacoes: event.target.value }))} />
             </div>
-            <div className="md:col-span-2 flex justify-end gap-2">
+            <div className="lg:col-span-2 sticky bottom-0 z-10 w-full bg-card/95 pt-4 pb-2 flex justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
                 Cancelar
               </Button>

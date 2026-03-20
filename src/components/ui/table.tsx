@@ -2,7 +2,7 @@ import type { ReactNode, TdHTMLAttributes, ThHTMLAttributes } from "react";
 import { cn } from "@/utils/cn";
 
 export function Table({ className, children }: { className?: string; children: ReactNode }) {
-  return <table className={cn("w-full border-collapse text-sm", className)}>{children}</table>;
+  return <table className={cn("min-w-full border-collapse text-sm text-foreground", className)}>{children}</table>;
 }
 
 export function Th({
@@ -11,7 +11,13 @@ export function Th({
   ...props
 }: { children: ReactNode; className?: string } & ThHTMLAttributes<HTMLTableCellElement>) {
   return (
-    <th className={cn("border-b px-3 py-2 text-left font-semibold", className)} {...props}>
+    <th
+      className={cn(
+        "border-b border-border bg-tablehead px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground",
+        className
+      )}
+      {...props}
+    >
       {children}
     </th>
   );
@@ -23,7 +29,7 @@ export function Td({
   ...props
 }: { children: ReactNode; className?: string } & TdHTMLAttributes<HTMLTableCellElement>) {
   return (
-    <td className={cn("border-b px-3 py-2 align-top", className)} {...props}>
+    <td className={cn("border-b border-border px-4 py-3.5 align-top text-sm", className)} {...props}>
       {children}
     </td>
   );

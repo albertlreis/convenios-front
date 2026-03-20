@@ -35,7 +35,7 @@ export function DataTable<TData>({ columns, data, sort, onSortChange }: DataTabl
   });
 
   return (
-    <div className="overflow-x-auto rounded-lg border bg-card">
+    <div className="overflow-x-auto rounded-md border border-border bg-card">
       <Table>
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (
@@ -83,7 +83,7 @@ export function DataTable<TData>({ columns, data, sort, onSortChange }: DataTabl
         </thead>
         <tbody>
           {table.getRowModel().rows.map((row) => (
-            <tr key={row.id}>
+            <tr key={row.id} className="transition-colors hover:bg-primary/[0.03]">
               {row.getVisibleCells().map((cell) => (
                 <Td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</Td>
               ))}
