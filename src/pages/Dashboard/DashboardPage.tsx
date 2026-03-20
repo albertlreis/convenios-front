@@ -261,15 +261,16 @@ export function DashboardPage() {
         title="Painel de convênios"
       />
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {indicadores.isLoading ? (
           <>
             <SkeletonCard />
             <SkeletonCard />
             <SkeletonCard />
+            <SkeletonCard />
           </>
         ) : indicadores.isError ? (
-          <div className="md:col-span-2 xl:col-span-3">
+          <div className="md:col-span-2 xl:col-span-4">
             <ErrorState
               action={
                 <Button size="sm" variant="outline" onClick={() => void indicadores.refetch()}>
@@ -288,6 +289,13 @@ export function DashboardPage() {
               label="Vigentes"
               tone="warning"
               value={indicadores.data?.convenios_com_parcelas_em_aberto ?? 0}
+            />
+            <MetricCard
+              helper="Soma do valor total dos convênios vigentes, usando o mesmo recorte operacional da home."
+              icon={<CircleDollarSign className="h-5 w-5" />}
+              label="Valor total"
+              tone="neutral"
+              value={<Money compact value={indicadores.data?.valor_total_convenio ?? 0} />}
             />
             <MetricCard
               helper="Soma já paga apenas nos convênios que ainda possuem parcelas em aberto."

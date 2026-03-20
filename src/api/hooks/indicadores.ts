@@ -10,6 +10,7 @@ export function useIndicadoresHome() {
       return parseItemResponse<{
         convenios_encerrados: number;
         convenios_com_parcelas_em_aberto: number;
+        valor_total_convenio: string;
         valor_pago_total: string;
         valor_em_aberto_total: string;
       }>(response.data);
