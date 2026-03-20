@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import {
   BarChart3,
-  CheckCircle2,
   CircleDollarSign,
   FilePlus2,
   RefreshCcw
@@ -49,13 +48,18 @@ function toNumber(value: string) {
   return value ? Number(value) : undefined;
 }
 
-function getValorGlobal(convenio: Convenio) {
+function getValorDoOrgao(convenio: Convenio) {
   return (
     convenio.valor_total_calculado ??
     convenio.valor_total_informado ??
+    convenio.valor_orgao ??
     convenio.parcelas_agg?.valor_previsto_total ??
     0
   );
+}
+
+function getValorGlobal(convenio: Convenio) {
+  return Number(getValorDoOrgao(convenio) || 0) + Number(convenio.valor_contrapartida || 0);
 }
 
 function getSafeNumber(convenio: Convenio) {
@@ -122,8 +126,8 @@ export function DashboardPage() {
 
   const situacaoFinanceiraOptions = useMemo(
     () => [
-      { value: "EM_ABERTO", label: "Com parcelas em aberto" },
-      { value: "QUITADO", label: "Sem parcelas em aberto" },
+      { value: "EM_ABERTO", label: "Vigentes" },
+      { value: "QUITADO", label: "Encerrados" },
       { value: "TODOS", label: "Todos" }
     ],
     []
@@ -257,16 +261,15 @@ export function DashboardPage() {
         title="Painel de convênios"
       />
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {indicadores.isLoading ? (
           <>
             <SkeletonCard />
             <SkeletonCard />
             <SkeletonCard />
-            <SkeletonCard />
           </>
         ) : indicadores.isError ? (
-          <div className="md:col-span-2 xl:col-span-4">
+          <div className="md:col-span-2 xl:col-span-3">
             <ErrorState
               action={
                 <Button size="sm" variant="outline" onClick={() => void indicadores.refetch()}>
@@ -280,21 +283,14 @@ export function DashboardPage() {
         ) : (
           <>
             <MetricCard
-              helper="Convênios com todos os pagamentos realizados."
-              icon={<CheckCircle2 className="h-5 w-5" />}
-              label="Encerrados"
-              tone="neutral"
-              value={indicadores.data?.convenios_encerrados ?? 0}
-            />
-            <MetricCard
-              helper="Convênios com parcelas em aberto, que seguem no acompanhamento financeiro."
+              helper="Convênios vigentes, que seguem no acompanhamento financeiro."
               icon={<BarChart3 className="h-5 w-5" />}
-              label="Com parcelas em aberto"
+              label="Vigentes"
               tone="warning"
               value={indicadores.data?.convenios_com_parcelas_em_aberto ?? 0}
             />
             <MetricCard
-              helper="Soma liquidada das parcelas vinculadas aos convênios."
+              helper="Soma já paga apenas nos convênios que ainda possuem parcelas em aberto."
               icon={<CircleDollarSign className="h-5 w-5" />}
               label="Valor total pago"
               tone="success"
@@ -432,7 +428,7 @@ export function DashboardPage() {
                       <Th>Objeto</Th>
                       <Th>Parcelas</Th>
                       <Th>Parcelas Pagas</Th>
-                      <Th>Total Convênio</Th>
+                      <Th>Valor total</Th>
                       <Th>Total Pago</Th>
                       <Th>Total Aberto</Th>
                       <Th>Ações</Th>
@@ -456,7 +452,7 @@ export function DashboardPage() {
                         <Td>{convenio.parcelas_agg?.parcelas_total ?? 0}</Td>
                         <Td>{convenio.parcelas_agg?.parcelas_pagas ?? 0}</Td>
                         <Td>
-                          <Money value={getValorGlobal(convenio)} />
+                          <Money value={getValorDoOrgao(convenio)} />
                         </Td>
                         <Td>
                           <Money value={convenio.parcelas_agg?.valor_pago_total ?? 0} />

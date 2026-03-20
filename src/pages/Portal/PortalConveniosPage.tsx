@@ -60,10 +60,11 @@ function getConvenioStatus(convenio: Convenio) {
   return { label: "Sem parcelas", tone: "neutral" as const };
 }
 
-function getValorGlobal(convenio: Convenio) {
+function getValorDoOrgao(convenio: Convenio) {
   return (
     convenio.valor_total_calculado ??
     convenio.valor_total_informado ??
+    convenio.valor_orgao ??
     convenio.parcelas_agg?.valor_previsto_total ??
     0
   );
@@ -92,7 +93,7 @@ function buildCsv(rows: Convenio[]) {
       status.label,
       row.data_inicio || "",
       row.data_fim || "",
-      getValorGlobal(row),
+      getValorDoOrgao(row),
       row.parcelas_agg?.valor_em_aberto_total ?? 0
     ]
       .map(escapeCell)
@@ -174,13 +175,13 @@ export function PortalConveniosPage() {
         return <StatusBadge tone={status.tone}>{status.label}</StatusBadge>;
       }
     },
-    {
+            {
       id: "financeiro",
       header: "Financeiro",
       cell: ({ row }) => (
         <div className="space-y-1">
           <p className="font-semibold">
-            <Money value={getValorGlobal(row.original)} />
+            <Money value={getValorDoOrgao(row.original)} />
           </p>
           <p className="text-xs text-muted-foreground">
             Em aberto: <Money value={row.original.parcelas_agg?.valor_em_aberto_total ?? 0} />
@@ -323,9 +324,9 @@ export function PortalConveniosPage() {
               }
               value={draftFilters.situacao_financeira ?? ""}
             >
-              <option value="">Todas</option>
-              <option value="EM_ABERTO">Em aberto</option>
-              <option value="QUITADO">Quitado</option>
+              <option value="">Todos</option>
+              <option value="EM_ABERTO">Vigentes</option>
+              <option value="QUITADO">Encerrados</option>
             </NativeSelect>
           </div>
         </div>
@@ -422,7 +423,7 @@ export function PortalConveniosPage() {
                     Valor total
                   </p>
                   <p className="mt-2 text-sm font-medium text-foreground">
-                    <Money value={getValorGlobal(selectedConvenio)} />
+                    <Money value={getValorDoOrgao(selectedConvenio)} />
                   </p>
                 </div>
               </div>

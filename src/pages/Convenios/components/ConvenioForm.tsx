@@ -305,7 +305,7 @@ export function ConvenioForm({
         <TabsContent className="space-y-4" value="financeiro">
           <section className="grid gap-4 lg:grid-cols-2 xl:grid-cols-5">
             <div>
-              <label className={labelClassName}>Valor do órgão</label>
+              <label className={labelClassName}>Valor total</label>
               <Input {...form.register("valor_orgao")} inputMode="decimal" type="number" min={0} step="0.01" />
             </div>
             <div>

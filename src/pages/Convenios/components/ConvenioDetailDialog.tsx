@@ -16,6 +16,35 @@ function getSafeNumber(id: number, numeroConvenio?: string | null) {
   return (numeroConvenio || `convenio-${id}`).replace(/[^0-9a-zA-Z-]+/g, "-");
 }
 
+function getValorDoOrgao(
+  convenio?: {
+    valor_total_calculado?: string | number | null;
+    valor_total_informado?: string | number | null;
+    valor_orgao?: string | number | null;
+  } | null,
+  valorTotalParcelas?: string | number | null
+) {
+  return (
+    convenio?.valor_total_calculado ??
+    convenio?.valor_total_informado ??
+    convenio?.valor_orgao ??
+    valorTotalParcelas ??
+    0
+  );
+}
+
+function getValorGlobal(
+  convenio?: {
+    valor_total_calculado?: string | number | null;
+    valor_total_informado?: string | number | null;
+    valor_orgao?: string | number | null;
+    valor_contrapartida?: string | number | null;
+  } | null,
+  valorTotalParcelas?: string | number | null
+) {
+  return Number(getValorDoOrgao(convenio, valorTotalParcelas) || 0) + Number(convenio?.valor_contrapartida || 0);
+}
+
 export function ConvenioDetailDialog({
   convenioId,
   open,
@@ -93,7 +122,7 @@ export function ConvenioDetailDialog({
                   label="Situação financeira"
                   value={
                     <StatusBadge tone={agregados.parcelas_em_aberto > 0 ? "warning" : "success"}>
-                      {agregados.parcelas_em_aberto > 0 ? "Com parcelas em aberto" : "Encerrado"}
+                      {agregados.parcelas_em_aberto > 0 ? "Vigente" : "Encerrado"}
                     </StatusBadge>
                   }
                 />
@@ -179,10 +208,10 @@ export function ConvenioDetailDialog({
               <section className="space-y-4 rounded-xl border border-border bg-card px-4 py-4">
                 <SectionTitle title="Consolidado financeiro" />
                 <dl className="grid gap-4">
-                  <DataItem label="Valor global" value={<Money value={convenio.valor_total_calculado ?? convenio.valor_total_informado ?? agregados.valor_total_parcelas} />} />
+                  <DataItem label="Valor global" value={<Money value={getValorGlobal(convenio, agregados.valor_total_parcelas)} />} />
                   <DataItem label="Valor pago" value={<Money value={agregados.valor_pago} />} />
                   <DataItem label="Valor em aberto" value={<Money value={agregados.valor_em_aberto} />} />
-                  <DataItem label="Valor do órgão" value={<Money value={convenio.valor_orgao} />} />
+                  <DataItem label="Valor total" value={<Money value={getValorDoOrgao(convenio, agregados.valor_total_parcelas)} />} />
                   <DataItem label="Contrapartida" value={<Money value={convenio.valor_contrapartida} />} />
                   <DataItem label="Aditivo" value={<Money value={convenio.valor_aditivo} />} />
                 </dl>

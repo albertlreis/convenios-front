@@ -138,10 +138,11 @@ function getParcelaStatusTone(parcela: Parcela): StatusTone {
   return "warning";
 }
 
-function getValorGlobal(convenio: Convenio) {
+function getValorDoOrgao(convenio: Convenio) {
   return (
     convenio.valor_total_calculado ??
     convenio.valor_total_informado ??
+    convenio.valor_orgao ??
     convenio.parcelas_agg?.valor_previsto_total ??
     0
   );
@@ -353,7 +354,7 @@ export function ConveniosListPage() {
     appliedFilters.situacao_financeira
       ? {
           key: "situacao_financeira" as const,
-          label: `Financeiro: ${appliedFilters.situacao_financeira === "EM_ABERTO" ? "Em aberto" : "Quitado"}`
+          label: `Situação: ${appliedFilters.situacao_financeira === "EM_ABERTO" ? "Vigentes" : "Encerrados"}`
         }
       : null,
     appliedFilters.vigencia_de ? { key: "vigencia_de" as const, label: `Vigência de: ${appliedFilters.vigencia_de}` } : null,
@@ -401,9 +402,9 @@ export function ConveniosListPage() {
     }))
   ];
   const situacaoOptions = [
-    { value: "", label: "Todas" },
-    { value: "EM_ABERTO", label: "Com parcelas em aberto" },
-    { value: "QUITADO", label: "Sem parcelas em aberto" }
+    { value: "", label: "Todos" },
+    { value: "EM_ABERTO", label: "Vigentes" },
+    { value: "QUITADO", label: "Encerrados" }
   ];
 
   return (
@@ -842,7 +843,7 @@ export function ConveniosListPage() {
                             <Td>
                               <div className="space-y-1">
                                 <p className="font-semibold">
-                                  <Money value={getValorGlobal(convenio)} />
+                                  <Money value={getValorDoOrgao(convenio)} />
                                 </p>
                                 <p className="text-xs text-muted-foreground">
                                   Em aberto: <Money value={convenio.parcelas_agg?.valor_em_aberto_total ?? 0} />
@@ -942,7 +943,7 @@ export function ConveniosListPage() {
               <div className="rounded-xl border border-border/80 bg-background/70 p-4">
                 <p className={FILTER_LABEL_CLASS}>Valor total</p>
                 <p className="mt-2 text-lg font-semibold text-foreground">
-                  <Money value={convenioDetail.data.agregados.valor_total_parcelas} />
+                  <Money value={getValorDoOrgao(convenioDetail.data.convenio)} />
                 </p>
               </div>
               <div className="rounded-xl border border-border/80 bg-background/70 p-4">

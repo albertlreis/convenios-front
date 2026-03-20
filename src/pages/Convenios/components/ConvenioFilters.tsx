@@ -128,7 +128,7 @@ export function ConvenioFilters({ value, municipios, orgaos, partidos, onChange,
             checked={Boolean(value.com_parcelas_em_aberto)}
             onCheckedChange={(checked) => onChange({ ...value, com_parcelas_em_aberto: Boolean(checked) })}
           />
-          Com parcelas em aberto
+          Vigentes
         </label>
         <label className="flex items-center gap-2 text-sm">
           <Checkbox

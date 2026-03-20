@@ -13,7 +13,7 @@ export const DEFAULT_EXPORT_COLUMNS: ConvenioExportColumnId[] = [
   "objeto",
   "parcelas_total",
   "parcelas_pagas",
-  "valor_total",
+  "valor_orgao",
   "valor_pago",
   "valor_em_aberto"
 ];
@@ -25,11 +25,13 @@ const COLUMN_OPTIONS: Array<{ id: ConvenioExportColumnId; label: string; helper:
   { id: "objeto", label: "Objeto", helper: "Descrição principal do convênio." },
   { id: "parcelas_total", label: "Parcelas", helper: "Quantidade total de parcelas." },
   { id: "parcelas_pagas", label: "Parcelas pagas", helper: "Quantidade de parcelas já quitadas." },
-  { id: "valor_total", label: "Total convênio", helper: "Valor global do convênio." },
+  { id: "valor_orgao", label: "Valor total", helper: "Corresponde ao valor total do convênio." },
+  { id: "valor_contrapartida", label: "Contrapartida", helper: "Valor de contrapartida vinculado ao convênio." },
+  { id: "valor_total", label: "Valor global", helper: "Soma de contrapartida e valor total." },
   { id: "valor_pago", label: "Total pago", helper: "Soma efetivamente paga." },
   { id: "valor_em_aberto", label: "Total aberto", helper: "Saldo em parcelas em aberto." },
   { id: "planos_internos", label: "PI", helper: "Planos internos vinculados." },
-  { id: "situacao_financeira", label: "Situação financeira", helper: "Com parcelas em aberto ou encerrado." },
+  { id: "situacao_financeira", label: "Situação financeira", helper: "Vigente, encerrado ou todos, conforme o filtro aplicado." },
   { id: "convenente_nome", label: "Convenente", helper: "Nome do convenente." }
 ];
 
@@ -45,8 +47,8 @@ export function ConveniosExportDialog({
   onConfirm: (config: ConveniosExcelExportConfig) => Promise<void>;
 }) {
   const [selectedColumns, setSelectedColumns] = useState<ConvenioExportColumnId[]>(DEFAULT_EXPORT_COLUMNS);
-  const [expandOpenParcelas, setExpandOpenParcelas] = useState(false);
-  const [openParcelasLimit, setOpenParcelasLimit] = useState("3");
+  const [expandOpenParcelas, setExpandOpenParcelas] = useState(true);
+  const [openParcelasLimit, setOpenParcelasLimit] = useState("10");
 
   useEffect(() => {
     if (!open) {
@@ -54,8 +56,8 @@ export function ConveniosExportDialog({
     }
 
     setSelectedColumns(DEFAULT_EXPORT_COLUMNS);
-    setExpandOpenParcelas(false);
-    setOpenParcelasLimit("3");
+    setExpandOpenParcelas(true);
+    setOpenParcelasLimit("10");
   }, [open]);
 
   const parsedLimit = useMemo(() => {
@@ -100,7 +102,7 @@ export function ConveniosExportDialog({
             <div className="space-y-1">
               <DialogTitle>Configurar exportação Excel</DialogTitle>
               <p className="text-sm leading-6 text-muted-foreground">
-                Escolha quais colunas da listagem serão exportadas e, se necessário, expanda parcelas em aberto em grupos de colunas.
+                Escolha quais colunas da listagem serão exportadas. As parcelas em aberto já começam habilitadas com 10 colunas dinâmicas de valores.
               </p>
             </div>
           </div>
@@ -153,7 +155,7 @@ export function ConveniosExportDialog({
               <span className="space-y-1">
                 <span className="block text-sm font-medium text-foreground">Incluir parcelas em aberto expandidas</span>
                 <span className="block text-sm leading-5 text-muted-foreground">
-                  Para cada convênio, a planilha criará grupos de colunas para parcelas em aberto, ordenadas pelo número da parcela.
+                  Para cada convênio, a planilha criará colunas dinâmicas como Parcela 01, Parcela 02 e assim por diante. A posição da coluna respeita o número real da parcela no convênio.
                 </span>
               </span>
             </label>
@@ -173,6 +175,11 @@ export function ConveniosExportDialog({
               </div>
               {expandOpenParcelas && parsedLimit <= 0 ? (
                 <p className="text-sm text-destructive">Informe uma quantidade positiva de parcelas para expandir.</p>
+              ) : null}
+              {expandOpenParcelas && parsedLimit > 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  Serão adicionadas colunas como <span className="font-medium text-foreground">Parcela 01</span>, <span className="font-medium text-foreground">Parcela 02</span> e assim por diante, sem compactar parcelas em aberto para a esquerda.
+                </p>
               ) : null}
             </div>
           </section>
